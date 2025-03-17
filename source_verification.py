@@ -134,15 +134,15 @@ def verify_article_source(text):
     then using Groq API if needed.
     """
     # First check if the article exists in the database
-    database_source = check_article_in_database(text)
+    # database_source = check_article_in_database(text)
 
-    if database_source:
-        return {
-            "source_found": True,
-            "source": database_source,
-            "method": "database",
-            "confidence": "high",
-        }
+    # if database_source:
+    #     return {
+    #         "source_found": True,
+    #         "source": database_source,
+    #         "method": "database",
+    #         "confidence": "high",
+    #     }
 
     # If not in database, use Groq API
     groq_source = find_source_with_groq(text)
