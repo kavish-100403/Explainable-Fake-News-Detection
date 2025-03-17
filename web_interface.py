@@ -25,49 +25,242 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# Custom theme
+# Replace the existing custom theme section with this:
 st.markdown(
     """
 <style>
+    /* Make app fill entire screen width */
+    :root {
+        --primary: #1e3d59;     /* Dark blue - your current header color */
+        --secondary: #ff6b6b;   /* Coral accent color - for highlights/buttons */
+        --dark: #040f1a;        /* Very dark blue - for backgrounds */
+        --light: #f5f7f9;       /* Light gray - for main background */
+        --white: #ffffff;       /* White - for text on dark backgrounds */
+        --text-dark: #333333;   /* Dark gray - for text on light backgrounds */
+        --accent: #4ecdc4;      /* Teal - for secondary accents */
+    }
+    
+    /* Then your existing CSS rules, but you can update them to use the variables */
     .main {
-        background-color: #f5f7f9;
-        
+        background-color: var(--light);
+        color: var(--text-dark);
+        padding: 0;
+        max-width: 100% !important;
     }
-    .stApp {
-        max-width: 1200px;
-        margin: 0 auto;
+    
+    /* Rest of your existing CSS */
+    
+    /* New rules for dropdown and button */
+    div[data-testid="stSelectbox"] div[data-baseweb="select"] {
+        color: var(--white) !important;
     }
+    
+    .stButton>button {
+        color: var(--white) !important;
+        background-color: var(--dark) !important;
+        font-size: 16px !important;
+        border-radius: 8px !important;
+    }
+    button[kind="primary"] {
+        color: #ffffff !important;
+    }
+    
+    .stButton button:hover {
+        background-color: var(--secondary) !important;
+        color: var(--white) !important;
+    }
+    # .main {
+    #     background-color: #f5f7f9;
+    #     # background-color: #040f1a;
+    #     color: #040f1a;
+    #     padding: 0;
+    #     max-width: 100% !important;
+    # }
+    .block-container {
+        padding-top: 1rem;
+        padding-bottom: 1rem;
+        max-width: 95% !important;
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    /* Header styling */
     .stHeader {
         background-color: #1e3d59;
-        padding: 20px;
+        margin-top: 2rem;
+        padding: 1.5rem;
         border-radius: 10px;
+        margin-bottom: 1.5rem;
     }
+    .stHeader h1 {
+        color: white !important;
+        font-size: 2.2rem;
+        font-weight: 700;
+    }
+    # Selectbox font color
+    div[data-testid="stSelectbox"] div[data-baseweb="select"] span {
+        color: #ffffff !important;
+    }
+    /* Target the placeholder text too */
+    div[data-testid="stSelectbox"] div[data-baseweb="select"] [data-baseweb="tag"] {
+        color: #ffffff !important;
+        background-color:white;
+
+    }
+    /* Target the actual selected value */
+    div[data-testid="stSelectbox"] [role="listbox"] [aria-selected="true"] {
+        color: #ffffff !important;
+        background-color:white;
+    }
+                 
+    /* Result card styling */
     .result-card {
         background-color: white;
-        padding: 20px;
+        padding: 2rem;
         border-radius: 10px;
         box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        margin-bottom: 20px;
+        margin-bottom: 1.5rem;
     }
-    h1, h2, h3, h4, h5, h6 {
-        color: black !important;
+    /* Typography improvements */
+    h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1e3d59 !important;
     }
+    h2 {
+        font-size: 1.8rem;
+        font-weight: 600;
+        color: #1e3d59 !important;
+    }
+    h3 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #1e3d59 !important;
+    }
+    h4, h5, h6 {
+        color: #1e3d59 !important;
+    }
+    p, li {
+        font-size: 1.1rem;
+        color: #333 !important;
+    }
+    /* Form elements styling */
     div[data-testid="stSelectbox"] label {
-        
-        color: black !important;
-        }    
+        color: #1e3d59 !important;
+        font-weight: 600;
+        font-size: 1.1rem;
+    }    
     .stTextArea label {
-        color: black !important;
+        # color: #ffffff !important;
+        margin-top: -45px !important;
+        font-weight: 600;
+        font-size: 1.1rem;
     }
     .stTextArea textarea {
-        color: white !important;
+        # color: #ffffff !important;
+        width: 100% !important;
+        border: none !important;  /* Removes the border */
+        outline: none !important; /* Removes focus outline */
+        border-radius: 8px !important; /* Optional: Smooth rounded corners */
+        padding: 10px;
+        font-size: 1.1rem;
+        # background-color: #2a3f5f;
     }
-        
+    div[data-baseweb="textarea"] {
+        background-color: transparent !important;
+        border: none !important;
+        width: 70% !important;
+    }
+    # /* Button styling */
+    # .stButton>button {
+    #         color: red !important;  /* Change font color */
+    #         # background-color: #1E3A5F !important; /* Adjust button color */
+    #         background-color: black !important; /* Adjust button color */
+    #         font-size: 16px !important; /* Increase text size */
+    #         border-radius: 8px !important; /* Rounded corners */
+    #     }
+    # .stButton button:hover {
+    #     background-color: #2e5077;
+    # }
+    /* Sidebar styling */
+    [data-testid="stSidebar"] {
+        # background-color: #C0856B;
+        padding: 1.5rem 1rem;
+        border-radius: 8px !important; /* Rounded corners */
+    }
+    [data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2 {
+        color: #1e3d59 !important;
+    }
+    [data-testid="stSidebar"] .stRadio label, [data-testid="stSidebar"] .stSelectbox label {
+        color: #1e3d59 !important;
+    }
+    div[data-testid="stHorizontalBlock"] {
+        display: flex;
+        justify-content: center; /* Center the tabs */
+    }
+    div[data-testid="stTabs"] {
+        max-width: 50%;  /* Adjust width as needed */
+    }
+    .original_text textarea {
+            background-color: #f8f9fa !important;
+            color: #333 !important;
+            font-size: 16px !important;
+            border-radius: 8px !important;
+        }
+    .original_clean_text textarea {
+            background-color: #f8f9fa !important;
+            color: #333 !important;
+            font-size: 16px !important;
+            border-radius: 8px !important;
+        }
+    
 
-</style>
+</>
 """,
     unsafe_allow_html=True,
 )
+# # Custom theme
+# st.markdown(
+#     """
+# <style>
+#     .main {
+#         background-color: #f5f7f9;
+
+#     }
+#     .stApp {
+#         max-width: 1200px;
+#         margin: 0 auto;
+#     }
+#     .stHeader {
+#         background-color: #1e3d59;
+#         padding: 20px;
+#         border-radius: 10px;
+#     }
+#     .result-card {
+#         background-color: white;
+#         padding: 20px;
+#         border-radius: 10px;
+#         box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+#         margin-bottom: 20px;
+#     }
+#     h1, h2, h3, h4, h5, h6 {
+#         color: black !important;
+#     }
+#     div[data-testid="stSelectbox"] label {
+
+#         color: black !important;
+#         }
+#     .stTextArea label {
+#         color: black !important;
+#     }
+#     .stTextArea textarea {
+#         color: white !important;
+#     }
+
+
+# </style>
+# """,
+#     unsafe_allow_html=True,
+# )
 
 # Header
 st.markdown(
@@ -158,7 +351,7 @@ def create_prob_chart(results):
         "salmon" if results[m]["prediction"] == "FAKE" else "lightgreen" for m in models
     ]
 
-    fig, ax = plt.subplots(figsize=(10, 5))
+    fig, ax = plt.subplots(figsize=(6, 3))
     bars = ax.barh(models, probs, color=colors)
     ax.set_xlim(0, 1)
     ax.set_xlabel("Probability of being fake news")
@@ -181,7 +374,7 @@ def create_prob_chart(results):
 # Function to create confidence meter visualization
 def create_confidence_meter(ensemble_prob):
     # Create a gauge chart showing confidence
-    fig, ax = plt.subplots(figsize=(10, 2))
+    fig, ax = plt.subplots(figsize=(6, 3))
 
     # Create color gradient
     cmap = sns.color_palette("RdYlGn_r", 100)
@@ -215,7 +408,7 @@ def create_sample_confusion_matrix():
     # In a real application, you would use actual model performance data
     cm = np.array([[423, 87], [52, 438]])
 
-    fig, ax = plt.subplots(figsize=(8, 6))
+    fig, ax = plt.subplots(figsize=(6, 3))
     sns.heatmap(
         cm,
         annot=True,
@@ -258,7 +451,7 @@ if page == "Model Testing":
         model_names = ["LSTM", "CNN", "BiLSTM", "Ensemble"]
         accuracies = [0.912, 0.894, 0.927, 0.931]
 
-        fig, ax = plt.subplots(figsize=(8, 6.4))
+        fig, ax = plt.subplots(figsize=(6, 3.16))
         bars = ax.bar(
             model_names, accuracies, color=["#4e79a7", "#f28e2c", "#e15759", "#76b7b2"]
         )
@@ -291,22 +484,53 @@ if page == "Model Testing":
     example_fake = "BREAKING: Scientists discover that drinking coffee mixed with lemon juice will burn all body fat overnight! This shocking discovery has doctors baffled and weight loss companies furious!"
 
     # Choose input method
-    input_method = st.selectbox("Input Method: ", ["Enter text", "Try examples"])
-    # input_method = st.radio("Input method", ["Enter text", "Try examples"])
+    col1, col2, col3 = st.columns([1.3, 2, 7])  # Adjust ratio as needed
 
+    with col1:
+        st.markdown(
+            '<p style="font-size:18px; font-weight:bold; margin-top:5px; ">Input Method:</p>',
+            unsafe_allow_html=True,
+        )
+
+    with col2:
+        input_method = st.selectbox(
+            "", ["Enter text", "Try examples"], label_visibility="collapsed"
+        )
+        # input_method = st.selectbox("Input Method: ", ["Enter text", "Try examples"])
+        # input_method = st.radio("Input method", ["Enter text", "Try examples"])
+
+    col1, col2, col3 = st.columns([1.5, 2, 7])
     if input_method == "Enter text":
+        st.markdown(
+            '<p style="font-size:18px; font-weight:bold;margin-top:10px; margon-bottom:5px">Enter news text to analyze:</p>',
+            unsafe_allow_html=True,
+        )
         news_text = st.text_area(
-            "Enter news text to analyze",
+            "",
             height=150,
         )
     else:
-        example_option = st.selectbox(
-            "Select an example", ["Example Real News", "Example Fake News"]
+        with col1:
+            # Adjust ratio as needed
+            st.markdown(
+                '<p style="font-size:18px; font-weight:bold;margin-top:20px;">Select an example:</p>',
+                unsafe_allow_html=True,
+            )
+        with col2:
+            example_option = st.selectbox(
+                "",
+                ["Example Real News", "Example Fake News"],
+                label_visibility="collapsed",
+            )
+
+            news_text = (
+                example_real if example_option == "Example Real News" else example_fake
+            )
+        st.markdown(
+            '<p style="font-size:25px; font-weight:bold;margin-top:15px; margon-bottom:5px">Example news text:</p>',
+            unsafe_allow_html=True,
         )
-        news_text = (
-            example_real if example_option == "Example Real News" else example_fake
-        )
-        st.text_area("Example news text", news_text, height=150, disabled=True)
+        st.text_area("", news_text, height=150, disabled=True)
 
     # Process button
     if st.button("Analyze Text") and news_text:
@@ -333,13 +557,15 @@ if page == "Model Testing":
                     unsafe_allow_html=True,
                 )
 
-            # Display confidence meter
-            st.subheader("Confidence Meter")
-            st.pyplot(create_confidence_meter(ensemble_prob))
-
-            # Display individual model results
-            st.subheader("Model Predictions")
-            st.pyplot(create_prob_chart(results))
+            col3, col4 = st.columns(2)
+            with col3:
+                # Display confidence meter
+                st.subheader("Confidence Meter")
+                st.pyplot(create_confidence_meter(ensemble_prob))
+            with col4:
+                # Display individual model results
+                st.subheader("Model Predictions")
+                st.pyplot(create_prob_chart(results))
 
             # Create a dataframe for the detailed results
             model_names = []
@@ -360,16 +586,24 @@ if page == "Model Testing":
                 }
             )
 
-            st.dataframe(results_df, use_container_width=True)
-
+            st.markdown('<div class=".stdataframe">', unsafe_allow_html=True)
+            st.dataframe(
+                results_df,
+                height=250,  # This works with the CSS to ensure good visibility
+                use_container_width=False,  # Important to allow the custom width in CSS to work
+            )
             st.markdown("</div>", unsafe_allow_html=True)
 
             # Show additional information about the analysis
             with st.expander("See text preprocessing details"):
                 st.write("Original text:")
-                st.text(news_text)
+                st.text_area("", news_text, height=150, key="original_text")
+
                 st.write("Preprocessed text:")
-                st.text(clean_text(news_text))
+                st.text_area(
+                    "", clean_text(news_text), height=150, key="original_clean_text"
+                )
+                # st.text(clean_text(news_text))
 
 
 # About Page
