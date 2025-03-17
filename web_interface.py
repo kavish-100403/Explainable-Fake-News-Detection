@@ -10,6 +10,7 @@ import seaborn as sns
 from nltk.corpus import stopwords
 from tensorflow.keras.models import load_model
 from tensorflow.keras.preprocessing.sequence import pad_sequences
+from source_verification import verify_article_source
 
 # Download NLTK resources if not already present
 try:
@@ -537,6 +538,8 @@ if page == "Model Testing":
         with st.spinner("Analyzing..."):
             # Get predictions
             results = predict_news(news_text, models_dict)
+            # Get article source verification
+            source_info = verify_article_source(news_text)
 
             # Display results in a nice card
             st.markdown("<div class='result-card'>", unsafe_allow_html=True)
@@ -556,6 +559,46 @@ if page == "Model Testing":
                     f"<h2 style='color:#dc3545'>⚠️ Verdict: Likely FAKE news ({ensemble_prob:.2%} confidence)</h2>",
                     unsafe_allow_html=True,
                 )
+
+            # Add source verification section
+            st.markdown("<hr>", unsafe_allow_html=True)
+            st.subheader("Source Verification")
+
+            # Create a badge based on the confidence level
+            confidence_badge = {
+                "high": '<span style="background-color:#28a745;color:white;padding:3px 8px;border-radius:10px;font-size:0.8em;">High Confidence</span>',
+                "medium": '<span style="background-color:#ffc107;color:black;padding:3px 8px;border-radius:10px;font-size:0.8em;">Medium Confidence</span>',
+                "low": '<span style="background-color:#dc3545;color:white;padding:3px 8px;border-radius:10px;font-size:0.8em;">Low Confidence</span>',
+            }
+
+            if source_info["source_found"]:
+                if source_info["method"] == "database":
+                    st.markdown(
+                        f"<p>✅ <strong>Source found in database:</strong> {confidence_badge[source_info['confidence']]}</p>",
+                        unsafe_allow_html=True,
+                    )
+                    st.markdown(
+                        f"<p><a href='{source_info['source']}' target='_blank'>{source_info['source']}</a></p>",
+                        unsafe_allow_html=True,
+                    )
+                else:
+                    st.markdown(
+                        f"<p>🔍 <strong>Source identified by AI:</strong> {confidence_badge[source_info['confidence']]}</p>",
+                        unsafe_allow_html=True,
+                    )
+                    st.markdown(
+                        f"<p>{source_info['source']}</p>", unsafe_allow_html=True
+                    )
+            else:
+                st.markdown(
+                    "<p>⚠️ <strong>Source could not be verified</strong></p>",
+                    unsafe_allow_html=True,
+                )
+                with st.expander("See details"):
+                    st.markdown(
+                        f"<p><em>{source_info['details']}</em></p>",
+                        unsafe_allow_html=True,
+                    )
 
             col3, col4 = st.columns(2)
             with col3:
@@ -592,6 +635,9 @@ if page == "Model Testing":
                 height=250,  # This works with the CSS to ensure good visibility
                 use_container_width=False,  # Important to allow the custom width in CSS to work
             )
+            # # Close the result card
+            # st.markdown("</div>", unsafe_allow_html=True)
+
             st.markdown("</div>", unsafe_allow_html=True)
 
             # Show additional information about the analysis
