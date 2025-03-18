@@ -1,4 +1,3 @@
-import pymongo
 import requests
 import os
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -8,68 +7,6 @@ import streamlit as st
 
 # Load environment variables (for API keys)
 load_dotenv()
-
-
-# MongoDB connection function
-def get_mongodb_connection():
-    """
-    Connect to MongoDB and return the database connection
-    """
-    try:
-        client = pymongo.MongoClient("mongodb://localhost:27017/")
-        db = client["fake_news_db"]
-        return db
-    except Exception as e:
-        st.error(f"MongoDB connection error: {e}")
-        return None
-
-
-# Function to check if article exists in MongoDB
-def check_article_in_database(text, similarity_threshold=0.85):
-    """
-    Check if an article with similar content exists in MongoDB.
-    Returns the source if found, None otherwise.
-    """
-    try:
-        db = get_mongodb_connection()
-        if db is None:
-            return None
-
-        # Get articles from the collection
-        collection = db["news_data"]
-        articles = list(collection.find({}, {"article": 1, "source": 1, "_id": 0}))
-
-        # If no articles in database, return None
-        if not articles:
-            return None
-
-        # Extract article texts
-        db_texts = [article["article_text"] for article in articles]
-
-        # Compute TF-IDF vectors
-        vectorizer = TfidfVectorizer().fit_transform([text] + db_texts)
-        vectors = vectorizer.toarray()
-
-        # Compute similarities
-        input_vector = vectors[0]
-        article_vectors = vectors[1:]
-
-        # Find the most similar article
-        similarities = cosine_similarity([input_vector], article_vectors)[0]
-
-        # Check if the maximum similarity is above threshold
-        max_similarity_idx = similarities.argmax()
-        max_similarity = similarities[max_similarity_idx]
-
-        if max_similarity >= similarity_threshold:
-            # Return the source of the most similar article
-            return articles[max_similarity_idx]["source_url"]
-
-        return None
-
-    except Exception as e:
-        st.error(f"Database error: {e}")
-        return None
 
 
 # Function to use Groq API to find source
@@ -130,21 +67,10 @@ def find_source_with_groq(text):
 # Main function to verify article source
 def verify_article_source(text):
     """
-    Verify the source of an article by first checking MongoDB,
-    then using Groq API if needed.
+    Verify the source of an article using Groq API.
     """
-    # First check if the article exists in the database
-    # database_source = check_article_in_database(text)
 
-    # if database_source:
-    #     return {
-    #         "source_found": True,
-    #         "source": database_source,
-    #         "method": "database",
-    #         "confidence": "high",
-    #     }
-
-    # If not in database, use Groq API
+    # Use Groq API
     groq_source = find_source_with_groq(text)
 
     # Check if Groq couldn't determine the source
