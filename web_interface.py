@@ -26,247 +26,228 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# Replace the existing custom theme section with this:
+# Custom CSS
 st.markdown(
     """
 <style>
-    /* Make app fill entire screen width */
-    :root {
-        --primary: #1e3d59;     /* Dark blue - your current header color */
-        --secondary: #ff6b6b;   /* Coral accent color - for highlights/buttons */
-        --dark: #040f1a;        /* Very dark blue - for backgrounds */
-        --light: #f5f7f9;       /* Light gray - for main background */
-        --white: #ffffff;       /* White - for text on dark backgrounds */
-        --text-dark: #333333;   /* Dark gray - for text on light backgrounds */
-        --accent: #4ecdc4;      /* Teal - for secondary accents */
-    }
-    
-    /* Then your existing CSS rules, but you can update them to use the variables */
-    .main {
-        color: var(--text-dark);
-        padding: 0;
-        max-width: 100% !important;
-    }
-    
-    /* Rest of your existing CSS */
-    
-    /* New rules for dropdown and button */
-    div[data-testid="stSelectbox"] div[data-baseweb="select"] {
-        color: var(--white) !important;
-    }
-    
-    .stButton > button {
-        color: #ffffff !important;
-        background-color: #FFFFF0 !important; /* Your dark blue color */
-        font-size: 16px !important;
-        border-radius: 8px !important;
-        font-weight: 500 !important;
-        padding: 0.5rem 1rem !important;
-        border: none !important;
-        transition: all 0.3s !important;
+/* Base variables for consistent theming */
+:root {
+    --primary: #1e3d59;     /* Dark blue for header/accents */
+    --secondary: #ff6b6b;   /* Coral for highlights/buttons */
+    --dark: #040f1a;        /* Very dark blue for backgrounds */
+    --light: #f5f7f9;       /* Light gray for main background */
+    --white: #ffffff;       /* White for text on dark backgrounds */
+    --text-dark: #333333;   /* Dark gray for text on light backgrounds */
+    --accent: #4ecdc4;      /* Teal for secondary accents */
 }
 
-    .stButton > button:hover {
-        background-color: #ff6b6b !important; /* Your coral accent color */
-        color: #ffffff !important;
-        transform: translateY(-2px) !important;
-        box-shadow: 0 4px 8px rgba(0,0,0,0.1) !important;
-    }
-
-/* Make sure Streamlit's primary button styling doesn't override yours */
-button[kind="primary"] {
-    color: #ffffff !important;
-    background-color: #1e3d59 !important;
+/* Main container styling */
+.main {
+    padding: 2rem;
+    max-width: 1200px !important;
+    margin: 0 auto;
+    background-color: var(--light);
 }
 
-button[kind="primary"]:hover {
-    background-color: #ff6b6b !important;
+/* Header styling with improved padding */
+.stHeader {
+    background-color: var(--primary);
+    padding: 2rem;
+    border-radius: 12px;
+    margin-bottom: 2.5rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
 }
-    .block-container {
-        padding-top: 1rem;
-        padding-bottom: 1rem;
-        max-width: 95% !important;
-        padding-left: 1rem;
-        padding-right: 1rem;
-    }
-    /* Header styling */
-    .stHeader {
-        background-color: #1e3d59;
-        margin-top: 2rem;
-        padding: 1.5rem;
-        border-radius: 10px;
-        margin-bottom: 1.5rem;
-    }
-    .stHeader h1 {
-        color: white !important;
-        font-size: 2.2rem;
-        font-weight: 700;
-    }
-    # Selectbox font color
-    div[data-testid="stSelectbox"] div[data-baseweb="select"] span {
-        color: #ffffff !important;
-    }
-    /* Target the placeholder text too */
-    div[data-testid="stSelectbox"] div[data-baseweb="select"] [data-baseweb="tag"] {
-        color: #ffffff !important;
-        background-color:white;
 
-    }
-    /* Target the actual selected value */
-    div[data-testid="stSelectbox"] [role="listbox"] [aria-selected="true"] {
-        color: #ffffff !important;
-        background-color:white;
-    }
-                 
-    /* Result card styling */
-    .result-card {
-        background-color: white;
-        padding: 2rem;
-        border-radius: 10px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        margin-bottom: 1.5rem;
-    }
-    /* Typography improvements */
-    h1 {
-        font-size: 2rem;
-        font-weight: 700;
-        color: #1e3d59 !important;
-    }
-    h2 {
-        font-size: 1.8rem;
-        font-weight: 600;
-        color: #1e3d59 !important;
-    }
-    h3 {
-        font-size: 1.5rem;
-        font-weight: 600;
-        color: #1e3d59 !important;
-    }
-    h4, h5, h6 {
-        color: #1e3d59 !important;
-    }
-    p, li {
-        font-size: 1.1rem;
-        color: #333 !important;
-    }
-    /* Form elements styling */
-    div[data-testid="stSelectbox"] label {
-        color: #1e3d59 !important;
-        font-weight: 600;
-        font-size: 1.1rem;
-    }    
-    .stTextArea label {
-        # color: #ffffff !important;
-        margin-top: -45px !important;
-        font-weight: 600;
-        font-size: 1.1rem;
-    }
-    .stTextArea textarea {
-        # color: #ffffff !important;
-        width: 100% !important;
-        border: none !important;  /* Removes the border */
-        outline: none !important; /* Removes focus outline */
-        border-radius: 8px !important; /* Optional: Smooth rounded corners */
-        padding: 10px;
-        font-size: 1.1rem;
-        # background-color: #2a3f5f;
-    }
-    div[data-baseweb="textarea"] {
-        background-color: transparent !important;
-        border: none !important;
-        width: 70% !important;
-    }
-    # /* Button styling */
-    # .stButton>button {
-    #         color: red !important;  /* Change font color */
-    #         # background-color: #1E3A5F !important; /* Adjust button color */
-    #         background-color: black !important; /* Adjust button color */
-    #         font-size: 16px !important; /* Increase text size */
-    #         border-radius: 8px !important; /* Rounded corners */
-    #     }
-    # .stButton button:hover {
-    #     background-color: #2e5077;
-    # }
-    /* Sidebar styling */
-    [data-testid="stSidebar"] {
-        # background-color: #C0856B;
-        padding: 1.5rem 1rem;
-        border-radius: 8px !important; /* Rounded corners */
-    }
-    [data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2 {
-        color: #1e3d59 !important;
-    }
-    [data-testid="stSidebar"] .stRadio label, [data-testid="stSidebar"] .stSelectbox label {
-        color: #1e3d59 !important;
-    }
-    div[data-testid="stHorizontalBlock"] {
-        display: flex;
-        justify-content: center; /* Center the tabs */
-    }
-    div[data-testid="stTabs"] {
-        max-width: 50%;  /* Adjust width as needed */
-    }
-    .original_text textarea {
-            background-color: #f8f9fa !important;
-            color: #333 !important;
-            font-size: 16px !important;
-            border-radius: 8px !important;
-        }
-    .original_clean_text textarea {
-            background-color: #f8f9fa !important;
-            color: #333 !important;
-            font-size: 16px !important;
-            border-radius: 8px !important;
-        }
-    
+.stHeader h1 {
+    color: var(--white) !important;
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin: 0;
+}
 
-</>
+/* Result card with more breathing room */
+.result-card {
+    background-color: var(--white);
+    padding: 2.5rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    margin-bottom: 2.5rem;
+}
+
+/* Button styling with proper contrast */
+.stButton > button {
+    color: var(--white) !important;
+    background-color: #E6F2FF !important;
+    font-size: 16px !important;
+    border-radius: 8px !important;
+    font-weight: 500 !important;
+    padding: 0.75rem 1.5rem !important;
+    border: none !important;
+    transition: all 0.3s !important;
+    margin-top: 1rem !important;
+    margin-bottom: 1.5rem !important;
+}
+
+.stButton > button:hover {
+    background-color: var(--secondary) !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1) !important;
+}
+
+/* Consistent form styling */
+div[data-testid="stSelectbox"] label, 
+.stTextArea label {
+    color: var(--text-dark) !important;
+    font-weight: 600;
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+}
+
+div[data-testid="stSelectbox"] div[data-baseweb="select"] {
+    background-color: var(--white);
+    border-radius: 8px;
+    border: 1px solid #e0e0e0;
+}
+
+.stTextArea textarea {
+    width: 100% !important;
+    border-radius: 8px !important;
+    padding: 12px;
+    font-size: 1.1rem;
+    border: 1px solid #e0e0e0 !important;
+    background-color: var(--white);
+    color: var(--text-dark) !important;
+}
+
+/* Disabled textarea styling */
+.stTextArea textarea:disabled {
+    background-color: #f8f9fa !important;
+    color: #6c757d !important;
+}
+
+/* Typography with consistent spacing */
+h1, h2, h3, h4, h5, h6 {
+    margin-top: 1.5rem;
+    margin-bottom: 1rem;
+    color: var(--primary) !important;
+    line-height: 1.3;
+}
+
+h1 { font-size: 2rem; font-weight: 700; }
+h2 { font-size: 1.8rem; font-weight: 600; }
+h3 { font-size: 1.5rem; font-weight: 600; }
+h4 { font-size: 1.3rem; font-weight: 600; }
+
+p, li {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: var(--text-dark) !important;
+    margin-bottom: 1rem;
+}
+
+/* Sidebar improvements */
+[data-testid="stSidebar"] {
+    padding: 2rem 1.5rem;
+    background-color: var(--light);
+    border-right: 1px solid #e0e0e0;
+}
+
+[data-testid="stSidebar"] h1 {
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+/* Tab consistency */
+div[data-testid="stTabs"] {
+    margin-top: 1rem;
+}
+
+div[data-testid="stTabs"] > div[data-testid="stTabsContent"] {
+    padding: 1.5rem;
+    background-color: var(--white);
+    border-radius: 0 0 8px 8px;
+    border: 1px solid #e0e0e0;
+    border-top: none;
+}
+
+div[data-testid="stTabs"] button[role="tab"] {
+    padding: 0.75rem 1rem;
+    font-weight: 500;
+}
+
+/* Dataframe styling */
+.dataframe {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1rem 0;
+}
+
+.dataframe th {
+    background-color: #f8f9fa;
+    padding: 0.75rem;
+    text-align: left;
+    border-bottom: 2px solid #dee2e6;
+}
+
+.dataframe td {
+    padding: 0.75rem;
+    border-bottom: 1px solid #dee2e6;
+}
+
+/* Expander styling */
+.streamlit-expanderHeader {
+    font-weight: 600;
+    color: var(--primary) !important;
+}
+
+/* Horizontal rule styling */
+hr {
+    margin: 2rem 0;
+    border: 0;
+    border-top: 1px solid #e0e0e0;
+}
+
+/* Fix for selectbox text color */
+div[data-testid="stSelectbox"] div[data-baseweb="select"] span {
+    color: var(--text-dark) !important;
+}
+
+div[data-testid="stSelectbox"] div[data-baseweb="select"] [data-baseweb="tag"] {
+    color: var(--text-dark) !important;
+    background-color: var(--white);
+}
+
+div[data-testid="stSelectbox"] [role="listbox"] [aria-selected="true"] {
+    color: var(--text-dark) !important;
+    background-color: #f8f9fa;
+}
+
+/* Consistent column spacing */
+div[data-testid="column"] {
+    padding: 0.5rem;
+}
+
+/* Chart styling */
+div[data-testid="stArrow"] {
+    display: none;
+}
+
+/* Tooltip styling improvements */
+div[data-baseweb="tooltip"] {
+    background-color: var(--dark);
+    padding: 0.5rem 0.75rem;
+    border-radius: 4px;
+    font-size: 0.875rem;
+}
+
+/* Consistent margins for widgets */
+div[data-testid="stVerticalBlock"] > div {
+    margin-bottom: 1rem;
+}
+</style>
 """,
     unsafe_allow_html=True,
 )
-# # Custom theme
-# st.markdown(
-#     """
-# <style>
-#     .main {
-#         background-color: #f5f7f9;
-
-#     }
-#     .stApp {
-#         max-width: 1200px;
-#         margin: 0 auto;
-#     }
-#     .stHeader {
-#         background-color: #1e3d59;
-#         padding: 20px;
-#         border-radius: 10px;
-#     }
-#     .result-card {
-#         background-color: white;
-#         padding: 20px;
-#         border-radius: 10px;
-#         box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-#         margin-bottom: 20px;
-#     }
-#     h1, h2, h3, h4, h5, h6 {
-#         color: black !important;
-#     }
-#     div[data-testid="stSelectbox"] label {
-
-#         color: black !important;
-#         }
-#     .stTextArea label {
-#         color: black !important;
-#     }
-#     .stTextArea textarea {
-#         color: white !important;
-#     }
-
-
-# </style>
-# """,
-#     unsafe_allow_html=True,
-# )
 
 # Header
 st.markdown(
@@ -411,7 +392,6 @@ def create_confidence_meter(ensemble_prob):
 # Function to create confusion matrix visualization from a sample dataset
 def create_sample_confusion_matrix():
     # For demonstration purposes, create a sample confusion matrix
-    # In a real application, you would use actual model performance data
     cm = np.array([[423, 87], [52, 438]])
 
     fig, ax = plt.subplots(figsize=(6, 3))
@@ -485,16 +465,15 @@ if page == "Model Testing":
     st.header("Test News Article")
 
     # Example news articles
-    # example_real = "The United States plans to increase funding for renewable energy research in the coming year, according to government officials. The plan includes grants for solar and wind power development in rural communities."
-    example_real = "WASHINGTON (Reuters) - The head of a conservative Republican faction in the U.S. Congress, who voted this month for a huge expansion of the national debt to pay for tax cuts, called himself a â€œfiscal conservativeâ€ on Sunday and urged budget restraint in 2018. In keeping with a sharp pivot under way among Republicans, U.S. Representative Mark Meadows, speaking on CBSâ€™ â€œFace the Nation,â€ drew a hard line on federal spending, which lawmakers are bracing to do battle over in January. When they return from the holidays on Wednesday, lawmakers will begin trying to pass a federal budget in a fight likely to be linked to other issues, such as immigration policy, even as the November congressional election campaigns approach in which Republicans will seek to keep control of Congress. President Donald Trump and his Republicans want a big budget increase in military spending, while Democrats also want proportional increases for non-defense â€œdiscretionaryâ€ spending on programs that support education, scientific research, infrastructure, public health and environmental protection. â€œThe (Trump) administration has already been willing to say: â€˜Weâ€™re going to increase non-defense discretionary spending ... by about 7 percent,â€™â€ Meadows, chairman of the small but influential House Freedom Caucus, said on the program. â€œNow, Democrats are saying thatâ€™s not enough, we need to give the government a pay raise of 10 to 11 percent. For a fiscal conservative, I donâ€™t see where the rationale is. ... Eventually you run out of other peopleâ€™s money,â€ he said. Meadows was among Republicans who voted in late December for their partyâ€™s debt-financed tax overhaul, which is expected to balloon the federal budget deficit and add about $1.5 trillion over 10 years to the $20 trillion national debt. â€œItâ€™s interesting to hear Mark talk about fiscal responsibility,â€ Democratic U.S. Representative Joseph Crowley said on CBS. Crowley said the Republican tax bill would require the  United States to borrow $1.5 trillion, to be paid off by future generations, to finance tax cuts for corporations and the rich. â€œThis is one of the least ... fiscally responsible bills weâ€™ve ever seen passed in the history of the House of Representatives. I think weâ€™re going to be paying for this for many, many years to come,â€ Crowley said. Republicans insist the tax package, the biggest U.S. tax overhaul in more than 30 years,  will boost the economy and job growth. House Speaker Paul Ryan, who also supported the tax bill, recently went further than Meadows, making clear in a radio interview that welfare or â€œentitlement reform,â€ as the party often calls it, would be a top Republican priority in 2018. In Republican parlance, â€œentitlementâ€ programs mean food stamps, housing assistance, Medicare and Medicaid health insurance for the elderly, poor and disabled, as well as other programs created by Washington to assist the needy. Democrats seized on Ryanâ€™s early December remarks, saying they showed Republicans would try to pay for their tax overhaul by seeking spending cuts for social programs. But the goals of House Republicans may have to take a back seat to the Senate, where the votes of some Democrats will be needed to approve a budget and prevent a government shutdown. Democrats will use their leverage in the Senate, which Republicans narrowly control, to defend both discretionary non-defense programs and social spending, while tackling the issue of the â€œDreamers,â€ people brought illegally to the country as children. Trump in September put a March 2018 expiration date on the Deferred Action for Childhood Arrivals, or DACA, program, which protects the young immigrants from deportation and provides them with work permits. The president has said in recent Twitter messages he wants funding for his proposed Mexican border wall and other immigration law changes in exchange for agreeing to help the Dreamers. Representative Debbie Dingell told CBS she did not favor linking that issue to other policy objectives, such as wall funding. â€œWe need to do DACA clean,â€ she said.  On Wednesday, Trump aides will meet with congressional leaders to discuss those issues. That will be followed by a weekend of strategy sessions for Trump and Republican leaders on Jan. 6 and 7, the White House said. Trump was also scheduled to meet on Sunday with Florida Republican Governor Rick Scott, who wants more emergency aid. The House has passed an $81 billion aid package after hurricanes in Florida, Texas and Puerto Rico, and wildfires in California. The package far exceeded the $44 billion requested by the Trump administration. The Senate has not yet voted on the aid. "
+    example_real = "WASHINGTON (Reuters) - The head of a conservative Republican faction in the U.S. Congress, who voted this month for a huge expansion of the national debt to pay for tax cuts, called himself a â€œfiscal conservativeâ€ on Sunday and urged budget restraint in 2018. In keeping with a sharp pivot under way among Republicans, U.S. Representative Mark Meadows, speaking on CBSâ€™ â€œFace the Nation,â€ drew a hard line on federal spending, which lawmakers are bracing to do battle over in January. When they return from the holidays on Wednesday, lawmakers will begin trying to pass a federal budget in a fight likely to be linked to other issues, such as immigration policy, even as the November congressional election campaigns approach in which Republicans will seek to keep control of Congress. President Donald Trump and his Republicans want a big budget increase in military spending, while Democrats also want proportional increases for non-defense â€œdiscretionaryâ€ spending on programs that support education, scientific research, infrastructure, public health and environmental protection. â€œThe (Trump) administration has already been willing to say: â€˜Weâ€™re going to increase non-defense discretionary spending ... by about 7 percent,â€™â€ Meadows, chairman of the small but influential House Freedom Caucus, said on the program. â€œNow, Democrats are saying thatâ€™s not enough, we need to give the government a pay raise of 10 to 11 percent. For a fiscal conservative, I donâ€™t see where the rationale is. ... Eventually you run out of other peopleâ€™s money,â€ he said. Meadows was among Republicans who voted in late December for their partyâ€™s debt-financed tax overhaul, which is expected to balloon the federal budget deficit and add about $1.5 trillion over 10 years to the $20 trillion national debt. â€œItâ€™s interesting to hear Mark talk about fiscal responsibility,â€ Democratic U.S. Representative Joseph Crowley said on CBS. Crowley said the Republican tax bill would require the  United States to borrow $1.5 trillion, to be paid off by future generations, to finance tax cuts for corporations and the rich. â€œThis is one of the least ... fiscally responsible bills weâ€™ve ever seen passed in the history of the House of Representatives. I think weâ€™re going to be paying for this for many, many years to come,â€ Crowley said. Republicans insist the tax package, the biggest U.S. tax overhaul in more than 30 years,  will boost the economy and job growth. House Speaker Paul Ryan, who also supported the tax bill, recently went further than Meadows, making clear in a radio interview that welfare or â€œentitlement reform,â€ as the party often calls it, would be a top Republican priority in 2018. In Republican parlance, â€œentitlementâ€ programs mean food stamps, housing assistance, Medicare and Medicaid health insurance for the elderly, poor and disabled, as well as other programs created by Washington to assist the needy. Democrats seized on Ryanâ€™s early December remarks, saying they showed Republicans would try to pay for their tax overhaul by seeking spending cuts for social programs. But the goals of House Republicans may have to take a back seat to the Senate, where the votes of some Democrats will be needed to approve a budget and prevent a government shutdown. Democrats will use their leverage in the Senate, which Republicans narrowly control, to defend both discretionary non-defense programs and social spending, while tackling the issue of the â€œDreamers,â€ people brought illegally to the country as children. Trump in September put a March 2018 expiration date on the Deferred Action for Childhood Arrivals, or DACA, program, which protects the young immigrants from deportation and provides them with work permits. The president has said in recent Twitter messages he wants funding for his proposed Mexican border wall and other immigration law changes in exchange for agreeing to help the Dreamers. Representative Debbie Dingell told CBS she did not favor linking that issue to other policy objectives, such as wall funding. â€œWe need to do DACA clean,â€ she said.  On Wednesday, Trump aides will meet with congressional leaders to discuss those issues. That will be followed by a weekend of strategy sessions for Trump and Republican leaders on Jan. 6 and 7, the White House said. Trump was also scheduled to meet on Sunday with Florida Republican Governor Rick Scott, who wants more emergency aid. The House has passed an $81 billion aid package after hurricanes in Florida, Texas and Puerto Rico, and wildfires in California. The package far exceeded the $44 billion requested by the Trump administration. The Senate has not yet voted on the aid. "
     example_fake = "BREAKING: Scientists discover that drinking coffee mixed with lemon juice will burn all body fat overnight! This shocking discovery has doctors baffled and weight loss companies furious!"
 
     # Choose input method
-    col1, col2, col3 = st.columns([1.3, 2, 7])  # Adjust ratio as needed
+    col1, col2 = st.columns([1, 3])
 
     with col1:
         st.markdown(
-            '<p style="font-size:18px; font-weight:bold; margin-top:5px; ">Input Method:</p>',
+            '<p style="font-size:16px; font-weight:600; margin-top:1rem;">Input Method:</p>',
             unsafe_allow_html=True,
         )
 
@@ -502,24 +481,18 @@ if page == "Model Testing":
         input_method = st.selectbox(
             "", ["Enter text", "Try examples"], label_visibility="collapsed"
         )
-        # input_method = st.selectbox("Input Method: ", ["Enter text", "Try examples"])
-        # input_method = st.radio("Input method", ["Enter text", "Try examples"])
 
-    col1, col2, col3 = st.columns([1.5, 2, 7])
     if input_method == "Enter text":
         st.markdown(
-            '<p style="font-size:18px; font-weight:bold;margin-top:10px; margon-bottom:5px">Enter news text to analyze:</p>',
+            '<p style="font-size:16px; font-weight:600; margin-top:1rem;">Enter news text to analyze:</p>',
             unsafe_allow_html=True,
         )
-        news_text = st.text_area(
-            "",
-            height=150,
-        )
+        news_text = st.text_area("", height=150, label_visibility="collapsed")
     else:
+        col1, col2 = st.columns([1, 3])
         with col1:
-            # Adjust ratio as needed
             st.markdown(
-                '<p style="font-size:18px; font-weight:bold;margin-top:20px;">Select an example:</p>',
+                '<p style="font-size:16px; font-weight:600; margin-top:1rem;">Select an example:</p>',
                 unsafe_allow_html=True,
             )
         with col2:
@@ -529,17 +502,25 @@ if page == "Model Testing":
                 label_visibility="collapsed",
             )
 
-            news_text = (
-                example_real if example_option == "Example Real News" else example_fake
-            )
+        news_text = (
+            example_real if example_option == "Example Real News" else example_fake
+        )
+
         st.markdown(
-            '<p style="font-size:25px; font-weight:bold;margin-top:15px; margon-bottom:5px">Example news text:</p>',
+            '<p style="font-size:18px; font-weight:600; margin-top:1.5rem;">Example news text:</p>',
             unsafe_allow_html=True,
         )
-        st.text_area("", news_text, height=150, disabled=True)
+        st.text_area(
+            "", news_text, height=150, disabled=True, label_visibility="collapsed"
+        )
 
     # Process button
-    if st.button("Analyze Text") and news_text:
+    col1, col2, col3 = st.columns([1, 1, 4])
+    with col1:
+        analyze_button = st.button("Analyze Text")
+
+    # IMPORTANT: Wrap all the results display in the condition
+    if analyze_button and news_text:
         with st.spinner("Analyzing..."):
             # Get predictions
             results = predict_news(news_text, models_dict)
@@ -548,7 +529,6 @@ if page == "Model Testing":
 
             # Display results in a nice card
             st.markdown("<div class='result-card'>", unsafe_allow_html=True)
-
             # Overall result based on ensemble
             ensemble_prob = results["ensemble"]["probability"]
             ensemble_pred = results["ensemble"]["prediction"]
@@ -571,20 +551,23 @@ if page == "Model Testing":
 
             # Create a badge based on the confidence level
             confidence_badge = {
-                "high": '<span style="background-color:#28a745;color:white;padding:3px 8px;border-radius:10px;font-size:0.8em;">High Confidence</span>',
-                "medium": '<span style="background-color:#ffc107;color:black;padding:3px 8px;border-radius:10px;font-size:0.8em;">Medium Confidence</span>',
-                "low": '<span style="background-color:#dc3545;color:white;padding:3px 8px;border-radius:10px;font-size:0.8em;">Low Confidence</span>',
+                "high": '<span style="background-color:#28a745;color:white;padding:5px 10px;border-radius:10px;font-size:0.9em;">High Confidence</span>',
+                "medium": '<span style="background-color:#ffc107;color:black;padding:5px 10px;border-radius:10px;font-size:0.9em;">Medium Confidence</span>',
+                "low": '<span style="background-color:#dc3545;color:white;padding:5px 10px;border-radius:10px;font-size:0.9em;">Low Confidence</span>',
             }
 
             if source_info["source_found"]:
                 st.markdown(
-                    f"<p>🔍 <strong>Source identified by AI:</strong> {confidence_badge[source_info['confidence']]}</p>",
+                    f"<p style='font-size:1.1rem;'>🔍 <strong>Source identified by AI:</strong> {confidence_badge[source_info['confidence']]}</p>",
                     unsafe_allow_html=True,
                 )
-                st.markdown(f"<p>{source_info['source']}</p>", unsafe_allow_html=True)
+                st.markdown(
+                    f"<p style='font-size:1.1rem;'>{source_info['source']}</p>",
+                    unsafe_allow_html=True,
+                )
             else:
                 st.markdown(
-                    "<p>⚠️ <strong>Source could not be verified</strong></p>",
+                    "<p style='font-size:1.1rem;'>⚠️ <strong>Source could not be verified</strong></p>",
                     unsafe_allow_html=True,
                 )
                 with st.expander("See details"):
@@ -622,27 +605,34 @@ if page == "Model Testing":
                 }
             )
 
-            st.markdown('<div class=".stdataframe">', unsafe_allow_html=True)
             st.dataframe(
                 results_df,
-                height=250,  # This works with the CSS to ensure good visibility
-                use_container_width=False,  # Important to allow the custom width in CSS to work
+                height=200,
+                use_container_width=True,
             )
-            # # Close the result card
-            # st.markdown("</div>", unsafe_allow_html=True)
 
             st.markdown("</div>", unsafe_allow_html=True)
 
             # Show additional information about the analysis
             with st.expander("See text preprocessing details"):
                 st.write("Original text:")
-                st.text_area("", news_text, height=150, key="original_text")
+                st.text_area(
+                    "",
+                    news_text,
+                    height=150,
+                    key="original_text",
+                    label_visibility="hidden",
+                )
 
                 st.write("Preprocessed text:")
                 st.text_area(
-                    "", clean_text(news_text), height=150, key="original_clean_text"
+                    "",
+                    clean_text(news_text),
+                    height=150,
+                    key="preprocessed_text",
+                    label_visibility="hidden",
                 )
-                # st.text(clean_text(news_text))
+            st.markdown("</div>", unsafe_allow_html=True)
 
 
 # About Page
