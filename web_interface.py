@@ -43,7 +43,6 @@ st.markdown(
     
     /* Then your existing CSS rules, but you can update them to use the variables */
     .main {
-        background-color: var(--light);
         color: var(--text-dark);
         padding: 0;
         max-width: 100% !important;
@@ -56,27 +55,33 @@ st.markdown(
         color: var(--white) !important;
     }
     
-    .stButton>button {
-        color: var(--white) !important;
-        background-color: var(--dark) !important;
+    .stButton > button {
+        color: #ffffff !important;
+        background-color: #FFFFF0 !important; /* Your dark blue color */
         font-size: 16px !important;
         border-radius: 8px !important;
-    }
-    button[kind="primary"] {
+        font-weight: 500 !important;
+        padding: 0.5rem 1rem !important;
+        border: none !important;
+        transition: all 0.3s !important;
+}
+
+    .stButton > button:hover {
+        background-color: #ff6b6b !important; /* Your coral accent color */
         color: #ffffff !important;
+        transform: translateY(-2px) !important;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1) !important;
     }
-    
-    .stButton button:hover {
-        background-color: var(--secondary) !important;
-        color: var(--white) !important;
-    }
-    # .main {
-    #     background-color: #f5f7f9;
-    #     # background-color: #040f1a;
-    #     color: #040f1a;
-    #     padding: 0;
-    #     max-width: 100% !important;
-    # }
+
+/* Make sure Streamlit's primary button styling doesn't override yours */
+button[kind="primary"] {
+    color: #ffffff !important;
+    background-color: #1e3d59 !important;
+}
+
+button[kind="primary"]:hover {
+    background-color: #ff6b6b !important;
+}
     .block-container {
         padding-top: 1rem;
         padding-bottom: 1rem;
@@ -572,23 +577,11 @@ if page == "Model Testing":
             }
 
             if source_info["source_found"]:
-                if source_info["method"] == "database":
-                    st.markdown(
-                        f"<p>✅ <strong>Source found in database:</strong> {confidence_badge[source_info['confidence']]}</p>",
-                        unsafe_allow_html=True,
-                    )
-                    st.markdown(
-                        f"<p><a href='{source_info['source']}' target='_blank'>{source_info['source']}</a></p>",
-                        unsafe_allow_html=True,
-                    )
-                else:
-                    st.markdown(
-                        f"<p>🔍 <strong>Source identified by AI:</strong> {confidence_badge[source_info['confidence']]}</p>",
-                        unsafe_allow_html=True,
-                    )
-                    st.markdown(
-                        f"<p>{source_info['source']}</p>", unsafe_allow_html=True
-                    )
+                st.markdown(
+                    f"<p>🔍 <strong>Source identified by AI:</strong> {confidence_badge[source_info['confidence']]}</p>",
+                    unsafe_allow_html=True,
+                )
+                st.markdown(f"<p>{source_info['source']}</p>", unsafe_allow_html=True)
             else:
                 st.markdown(
                     "<p>⚠️ <strong>Source could not be verified</strong></p>",
