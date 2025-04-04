@@ -14,7 +14,6 @@ A deep learning-based system that detects and explains fake news using multimoda
 - [Source Verification](#source-verification)
 - [Results](#results)
 - [Contributing](#contributing)
-- [License](#license)
 
 ## Overview
 
