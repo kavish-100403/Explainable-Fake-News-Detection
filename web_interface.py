@@ -244,6 +244,82 @@ div[data-baseweb="tooltip"] {
 div[data-testid="stVerticalBlock"] > div {
     margin-bottom: 1rem;
 }
+
+/* Fix vertical spacing between components */
+.stTextArea {
+    margin-bottom: 0.5rem !important;
+}
+
+/* Make button look better */
+.stButton > button {
+    margin-top: 0.5rem !important;
+    margin-bottom: 1rem !important;
+}
+
+/* Remove the whitespace in the text area */
+.stTextArea > div {
+    margin-bottom: 0 !important;
+}
+
+/* Fix extra padding in the card div */
+.result-card {
+    padding-top: 1.5rem !important;
+    margin-top: 0 !important;
+}
+
+/* Remove extra vertical padding in columns */
+[data-testid="column"] {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+}
+
+/* Remove default margins from streamlit containers */
+[data-testid="stVerticalBlock"] > div {
+    margin-bottom: 0 !important; 
+}
+
+/* Fix the empty container issue */
+.element-container {
+    margin-bottom: 0 !important;
+}
+
+/* Fix spinner position */
+.stSpinner {
+    margin-bottom: 0 !important;
+}
+
+/* Fix any gap between spinner and result */
+.stSpinner + div {
+    margin-top: 0 !important;
+}
+
+/* Hide any empty containers without content */
+.element-container:empty {
+    display: none !important;
+}
+
+/* Remove extra padding from result container */
+.block-container {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+}
+
+/* Style the expander to match other containers */
+.streamlit-expanderHeader {
+    background-color: white !important;
+    border-radius: 8px !important;
+    margin-top: 1rem !important;
+    margin-bottom: 0 !important;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05) !important;
+}
+
+/* Fix expander content padding */
+.streamlit-expanderContent {
+    background-color: white !important;
+    border-bottom-left-radius: 8px !important;
+    border-bottom-right-radius: 8px !important;
+    padding: 1rem !important;
+}
 </style>
 """,
     unsafe_allow_html=True,
@@ -261,12 +337,12 @@ st.markdown(
 def load_models():
     try:
         # Load the models
-        lstm_model = load_model("lstm_fake_news_model.h5")
-        cnn_model = load_model("cnn_fake_news_model.h5")
-        bilstm_model = load_model("bilstm_fake_news_model.h5")
+        lstm_model = load_model("./old_model/lstm_fake_news_model.h5")
+        cnn_model = load_model("./old_model/cnn_fake_news_model.h5")
+        bilstm_model = load_model("./old_model/bilstm_fake_news_model.h5")
 
         # Load the tokenizer
-        with open("tokenizer.pickle", "rb") as handle:
+        with open("./old_model/tokenizer.pickle", "rb") as handle:
             tokenizer = pickle.load(handle)
 
         return {
@@ -464,10 +540,6 @@ if page == "Model Testing":
 
     st.header("Test News Article")
 
-    # Example news articles
-    example_real = "WASHINGTON (Reuters) - The head of a conservative Republican faction in the U.S. Congress, who voted this month for a huge expansion of the national debt to pay for tax cuts, called himself a â€œfiscal conservativeâ€ on Sunday and urged budget restraint in 2018. In keeping with a sharp pivot under way among Republicans, U.S. Representative Mark Meadows, speaking on CBSâ€™ â€œFace the Nation,â€ drew a hard line on federal spending, which lawmakers are bracing to do battle over in January. When they return from the holidays on Wednesday, lawmakers will begin trying to pass a federal budget in a fight likely to be linked to other issues, such as immigration policy, even as the November congressional election campaigns approach in which Republicans will seek to keep control of Congress. President Donald Trump and his Republicans want a big budget increase in military spending, while Democrats also want proportional increases for non-defense â€œdiscretionaryâ€ spending on programs that support education, scientific research, infrastructure, public health and environmental protection. â€œThe (Trump) administration has already been willing to say: â€˜Weâ€™re going to increase non-defense discretionary spending ... by about 7 percent,â€™â€ Meadows, chairman of the small but influential House Freedom Caucus, said on the program. â€œNow, Democrats are saying thatâ€™s not enough, we need to give the government a pay raise of 10 to 11 percent. For a fiscal conservative, I donâ€™t see where the rationale is. ... Eventually you run out of other peopleâ€™s money,â€ he said. Meadows was among Republicans who voted in late December for their partyâ€™s debt-financed tax overhaul, which is expected to balloon the federal budget deficit and add about $1.5 trillion over 10 years to the $20 trillion national debt. â€œItâ€™s interesting to hear Mark talk about fiscal responsibility,â€ Democratic U.S. Representative Joseph Crowley said on CBS. Crowley said the Republican tax bill would require the  United States to borrow $1.5 trillion, to be paid off by future generations, to finance tax cuts for corporations and the rich. â€œThis is one of the least ... fiscally responsible bills weâ€™ve ever seen passed in the history of the House of Representatives. I think weâ€™re going to be paying for this for many, many years to come,â€ Crowley said. Republicans insist the tax package, the biggest U.S. tax overhaul in more than 30 years,  will boost the economy and job growth. House Speaker Paul Ryan, who also supported the tax bill, recently went further than Meadows, making clear in a radio interview that welfare or â€œentitlement reform,â€ as the party often calls it, would be a top Republican priority in 2018. In Republican parlance, â€œentitlementâ€ programs mean food stamps, housing assistance, Medicare and Medicaid health insurance for the elderly, poor and disabled, as well as other programs created by Washington to assist the needy. Democrats seized on Ryanâ€™s early December remarks, saying they showed Republicans would try to pay for their tax overhaul by seeking spending cuts for social programs. But the goals of House Republicans may have to take a back seat to the Senate, where the votes of some Democrats will be needed to approve a budget and prevent a government shutdown. Democrats will use their leverage in the Senate, which Republicans narrowly control, to defend both discretionary non-defense programs and social spending, while tackling the issue of the â€œDreamers,â€ people brought illegally to the country as children. Trump in September put a March 2018 expiration date on the Deferred Action for Childhood Arrivals, or DACA, program, which protects the young immigrants from deportation and provides them with work permits. The president has said in recent Twitter messages he wants funding for his proposed Mexican border wall and other immigration law changes in exchange for agreeing to help the Dreamers. Representative Debbie Dingell told CBS she did not favor linking that issue to other policy objectives, such as wall funding. â€œWe need to do DACA clean,â€ she said.  On Wednesday, Trump aides will meet with congressional leaders to discuss those issues. That will be followed by a weekend of strategy sessions for Trump and Republican leaders on Jan. 6 and 7, the White House said. Trump was also scheduled to meet on Sunday with Florida Republican Governor Rick Scott, who wants more emergency aid. The House has passed an $81 billion aid package after hurricanes in Florida, Texas and Puerto Rico, and wildfires in California. The package far exceeded the $44 billion requested by the Trump administration. The Senate has not yet voted on the aid. "
-    example_fake = "BREAKING: Scientists discover that drinking coffee mixed with lemon juice will burn all body fat overnight! This shocking discovery has doctors baffled and weight loss companies furious!"
-
     # Choose input method
     col1, col2 = st.columns([1, 3])
 
@@ -482,12 +554,37 @@ if page == "Model Testing":
             "", ["Enter text", "Try examples"], label_visibility="collapsed"
         )
 
+    # Add session state initialization for tracking analysis state
+    if "analyzed" not in st.session_state:
+        st.session_state.analyzed = False
+        st.session_state.results = None
+        st.session_state.source_info = None
+
+    # Example news articles
+    example_real = "WASHINGTON (Reuters) - The head of a conservative Republican faction in the U.S. Congress, who voted this month for a huge expansion of the national debt to pay for tax cuts, called himself a â€œfiscal conservativeâ€ on Sunday and urged budget restraint in 2018. In keeping with a sharp pivot under way among Republicans, U.S. Representative Mark Meadows, speaking on CBSâ€™ â€œFace the Nation,â€ drew a hard line on federal spending, which lawmakers are bracing to do battle over in January. When they return from the holidays on Wednesday, lawmakers will begin trying to pass a federal budget in a fight likely to be linked to other issues, such as immigration policy, even as the November congressional election campaigns approach in which Republicans will seek to keep control of Congress. President Donald Trump and his Republicans want a big budget increase in military spending, while Democrats also want proportional increases for non-defense â€œdiscretionaryâ€ spending on programs that support education, scientific research, infrastructure, public health and environmental protection. â€œThe (Trump) administration has already been willing to say: â€˜Weâ€™re going to increase non-defense discretionary spending ... by about 7 percent,â€™â€ Meadows, chairman of the small but influential House Freedom Caucus, said on the program. â€œNow, Democrats are saying thatâ€™s not enough, we need to give the government a pay raise of 10 to 11 percent. For a fiscal conservative, I donâ€™t see where the rationale is. ... Eventually you run out of other peopleâ€™s money,â€ he said. Meadows was among Republicans who voted in late December for their partyâ€™s debt-financed tax overhaul, which is expected to balloon the federal budget deficit and add about $1.5 trillion over 10 years to the $20 trillion national debt. â€œItâ€™s interesting to hear Mark talk about fiscal responsibility,â€ Democratic U.S. Representative Joseph Crowley said on CBS. Crowley said the Republican tax bill would require the  United States to borrow $1.5 trillion, to be paid off by future generations, to finance tax cuts for corporations and the rich. â€œThis is one of the least ... fiscally responsible bills weâ€™ve ever seen passed in the history of the House of Representatives. I think weâ€™re going to be paying for this for many, many years to come,â€ Crowley said. Republicans insist the tax package, the biggest U.S. tax overhaul in more than 30 years,  will boost the economy and job growth. House Speaker Paul Ryan, who also supported the tax bill, recently went further than Meadows, making clear in a radio interview that welfare or â€œentitlement reform,â€ as the party often calls it, would be a top Republican priority in 2018. In Republican parlance, â€œentitlementâ€ programs mean food stamps, housing assistance, Medicare and Medicaid health insurance for the elderly, poor and disabled, as well as other programs created by Washington to assist the needy. Democrats seized on Ryanâ€™s early December remarks, saying they showed Republicans would try to pay for their tax overhaul by seeking spending cuts for social programs. But the goals of House Republicans may have to take a back seat to the Senate, where the votes of some Democrats will be needed to approve a budget and prevent a government shutdown. Democrats will use their leverage in the Senate, which Republicans narrowly control, to defend both discretionary non-defense programs and social spending, while tackling the issue of the â€œDreamers,â€ people brought illegally to the country as children. Trump in September put a March 2018 expiration date on the Deferred Action for Childhood Arrivals, or DACA, program, which protects the young immigrants from deportation and provides them with work permits. The president has said in recent Twitter messages he wants funding for his proposed Mexican border wall and other immigration law changes in exchange for agreeing to help the Dreamers. Representative Debbie Dingell told CBS she did not favor linking that issue to other policy objectives, such as wall funding. â€œWe need to do DACA clean,â€ she said.  On Wednesday, Trump aides will meet with congressional leaders to discuss those issues. That will be followed by a weekend of strategy sessions for Trump and Republican leaders on Jan. 6 and 7, the White House said. Trump was also scheduled to meet on Sunday with Florida Republican Governor Rick Scott, who wants more emergency aid. The House has passed an $81 billion aid package after hurricanes in Florida, Texas and Puerto Rico, and wildfires in California. The package far exceeded the $44 billion requested by the Trump administration. The Senate has not yet voted on the aid. "
+    example_fake = "BREAKING: Scientists discover that drinking coffee mixed with lemon juice will burn all body fat overnight! This shocking discovery has doctors baffled and weight loss companies furious!"
+
+    # Define callback function to run analysis
+    def run_analysis():
+        st.session_state.analyzed = True
+        # Get predictions
+        st.session_state.results = predict_news(st.session_state.news_text, models_dict)
+        # Get article source verification
+        st.session_state.source_info = verify_article_source(st.session_state.news_text)
+
+    # Store text in session state
     if input_method == "Enter text":
         st.markdown(
-            '<p style="font-size:16px; font-weight:600; margin-top:1rem;">Enter news text to analyze:</p>',
+            '<div style="margin-bottom: 0.5rem;"><p style="font-size:16px; font-weight:600;">Enter news text to analyze:</p></div>',
             unsafe_allow_html=True,
         )
-        news_text = st.text_area("", height=150, label_visibility="collapsed")
+        st.session_state.news_text = st.text_area(
+            "", height=150, label_visibility="collapsed"
+        )
+
+        # Process button for text input
+        if st.button("Analyze Text", key="analyze_input_text", on_click=run_analysis):
+            pass
     else:
         col1, col2 = st.columns([1, 3])
         with col1:
@@ -502,137 +599,183 @@ if page == "Model Testing":
                 label_visibility="collapsed",
             )
 
-        news_text = (
+        st.session_state.news_text = (
             example_real if example_option == "Example Real News" else example_fake
         )
 
         st.markdown(
-            '<p style="font-size:18px; font-weight:600; margin-top:1.5rem;">Example news text:</p>',
+            '<div style="margin-bottom: 0.5rem;"><p style="font-size:16px; font-weight:600;">Example news text:</p></div>',
             unsafe_allow_html=True,
         )
         st.text_area(
-            "", news_text, height=150, disabled=True, label_visibility="collapsed"
+            "",
+            st.session_state.news_text,
+            height=150,
+            disabled=True,
+            label_visibility="collapsed",
         )
 
-    # Process button
-    col1, col2, col3 = st.columns([1, 1, 4])
-    with col1:
-        analyze_button = st.button("Analyze Text")
+        # Process button for example text
+        if st.button(
+            "Analyze Example", key="analyze_example_text", on_click=run_analysis
+        ):
+            pass
 
-    # IMPORTANT: Wrap all the results display in the condition
-    if analyze_button and news_text:
-        with st.spinner("Analyzing..."):
-            # Get predictions
-            results = predict_news(news_text, models_dict)
-            # Get article source verification
-            source_info = verify_article_source(news_text)
+    # Add a small margin before results
+    st.markdown('<div style="margin-top: 1rem;"></div>', unsafe_allow_html=True)
 
-            # Display results in a nice card
-            st.markdown("<div class='result-card'>", unsafe_allow_html=True)
-            # Overall result based on ensemble
-            ensemble_prob = results["ensemble"]["probability"]
-            ensemble_pred = results["ensemble"]["prediction"]
+    # Display results section if analysis has been run
+    if st.session_state.analyzed:
+        results = st.session_state.results
+        source_info = st.session_state.source_info
 
-            # Display prediction with appropriate color
-            if ensemble_pred == "REAL":
+        # Add a visible divider
+        st.markdown(
+            "<hr style='height:2px;border-width:0;color:#3d85c6;background-color:#3d85c6;margin-top:0.5rem;margin-bottom:1.5rem;'>",
+            unsafe_allow_html=True,
+        )
+
+        # Instead of using a container div, just display results directly
+        # Overall result based on ensemble
+        ensemble_prob = results["ensemble"]["probability"]
+        ensemble_pred = results["ensemble"]["prediction"]
+
+        # Display prediction with appropriate color
+        if ensemble_pred == "REAL":
+            st.markdown(
+                f"<h2 style='color:#28a745'>✅ Verdict: Likely REAL news ({(1 - ensemble_prob):.2%} confidence)</h2>",
+                unsafe_allow_html=True,
+            )
+        else:
+            st.markdown(
+                f"<h2 style='color:#dc3545'>⚠️ Verdict: Likely FAKE news ({ensemble_prob:.2%} confidence)</h2>",
+                unsafe_allow_html=True,
+            )
+
+        # Add source verification section
+        st.markdown("<hr>", unsafe_allow_html=True)
+        st.subheader("Source Verification")
+
+        # Create a badge based on the confidence level
+        confidence_badge = {
+            "high": '<span style="background-color:#28a745;color:white;padding:5px 10px;border-radius:10px;font-size:0.9em;">High Confidence</span>',
+            "medium": '<span style="background-color:#ffc107;color:black;padding:5px 10px;border-radius:10px;font-size:0.9em;">Medium Confidence</span>',
+            "low": '<span style="background-color:#dc3545;color:white;padding:5px 10px;border-radius:10px;font-size:0.9em;">Low Confidence</span>',
+        }
+
+        # Create authenticity badge
+        authenticity_badge = {
+            "Likely authentic": '<span style="background-color:#28a745;color:white;padding:5px 10px;border-radius:10px;font-size:0.9em;">Likely Authentic</span>',
+            "Potentially misleading": '<span style="background-color:#dc3545;color:white;padding:5px 10px;border-radius:10px;font-size:0.9em;">Potentially Misleading</span>',
+            "Cannot determine": '<span style="background-color:#6c757d;color:white;padding:5px 10px;border-radius:10px;font-size:0.9em;">Cannot Determine</span>',
+        }
+
+        if source_info["source_found"]:
+            st.markdown(
+                f"<p style='font-size:1.1rem;'>🔍 <strong>Source identified by AI:</strong> {confidence_badge[source_info['confidence']]}</p>",
+                unsafe_allow_html=True,
+            )
+            st.markdown(
+                f"<p style='font-size:1.1rem;'>{source_info['source']}</p>",
+                unsafe_allow_html=True,
+            )
+
+            # If we have authenticity assessment information
+            if (
+                "authenticity" in source_info
+                and source_info["authenticity"] in authenticity_badge
+            ):
                 st.markdown(
-                    f"<h2 style='color:#28a745'>✅ Verdict: Likely REAL news ({ensemble_prob:.2%} confidence)</h2>",
+                    f"<p style='font-size:1.1rem;'>⚖️ <strong>Authenticity assessment:</strong> {authenticity_badge[source_info['authenticity']]}</p>",
                     unsafe_allow_html=True,
                 )
-            else:
+
+            # If we have red flags
+            if (
+                "red_flags" in source_info
+                and source_info["red_flags"] != "None detected"
+            ):
                 st.markdown(
-                    f"<h2 style='color:#dc3545'>⚠️ Verdict: Likely FAKE news ({ensemble_prob:.2%} confidence)</h2>",
+                    f"<p style='font-size:1.1rem;'>🚩 <strong>Red flags detected:</strong></p>",
+                    unsafe_allow_html=True,
+                )
+                st.markdown(
+                    f"<p>{source_info['red_flags']}</p>",
                     unsafe_allow_html=True,
                 )
 
-            # Add source verification section
-            st.markdown("<hr>", unsafe_allow_html=True)
-            st.subheader("Source Verification")
-
-            # Create a badge based on the confidence level
-            confidence_badge = {
-                "high": '<span style="background-color:#28a745;color:white;padding:5px 10px;border-radius:10px;font-size:0.9em;">High Confidence</span>',
-                "medium": '<span style="background-color:#ffc107;color:black;padding:5px 10px;border-radius:10px;font-size:0.9em;">Medium Confidence</span>',
-                "low": '<span style="background-color:#dc3545;color:white;padding:5px 10px;border-radius:10px;font-size:0.9em;">Low Confidence</span>',
-            }
-
-            if source_info["source_found"]:
-                st.markdown(
-                    f"<p style='font-size:1.1rem;'>🔍 <strong>Source identified by AI:</strong> {confidence_badge[source_info['confidence']]}</p>",
-                    unsafe_allow_html=True,
-                )
-                st.markdown(
-                    f"<p style='font-size:1.1rem;'>{source_info['source']}</p>",
-                    unsafe_allow_html=True,
-                )
-            else:
-                st.markdown(
-                    "<p style='font-size:1.1rem;'>⚠️ <strong>Source could not be verified</strong></p>",
-                    unsafe_allow_html=True,
-                )
-                with st.expander("See details"):
+            # Add detailed reasoning in expander
+            if "details" in source_info and source_info["details"]:
+                with st.expander("See detailed analysis"):
                     st.markdown(
-                        f"<p><em>{source_info['details']}</em></p>",
+                        f"<p>{source_info['details']}</p>",
                         unsafe_allow_html=True,
                     )
-
-            col3, col4 = st.columns(2)
-            with col3:
-                # Display confidence meter
-                st.subheader("Confidence Meter")
-                st.pyplot(create_confidence_meter(ensemble_prob))
-            with col4:
-                # Display individual model results
-                st.subheader("Model Predictions")
-                st.pyplot(create_prob_chart(results))
-
-            # Create a dataframe for the detailed results
-            model_names = []
-            predictions = []
-            probabilities = []
-
-            for model_name, result in results.items():
-                model_names.append(model_name.upper())
-                predictions.append(result["prediction"])
-                probabilities.append(f"{result['probability']:.4f}")
-
-            # Create and display the dataframe
-            results_df = pd.DataFrame(
-                {
-                    "Model": model_names,
-                    "Prediction": predictions,
-                    "Probability of being fake": probabilities,
-                }
+        else:
+            st.markdown(
+                "<p style='font-size:1.1rem;'>⚠️ <strong>Source could not be verified</strong></p>",
+                unsafe_allow_html=True,
             )
-
-            st.dataframe(
-                results_df,
-                height=200,
-                use_container_width=True,
-            )
-
-            st.markdown("</div>", unsafe_allow_html=True)
-
-            # Show additional information about the analysis
-            with st.expander("See text preprocessing details"):
-                st.write("Original text:")
-                st.text_area(
-                    "",
-                    news_text,
-                    height=150,
-                    key="original_text",
-                    label_visibility="hidden",
+            with st.expander("See details"):
+                st.markdown(
+                    f"<p><em>{source_info['details']}</em></p>",
+                    unsafe_allow_html=True,
                 )
 
-                st.write("Preprocessed text:")
-                st.text_area(
-                    "",
-                    clean_text(news_text),
-                    height=150,
-                    key="preprocessed_text",
-                    label_visibility="hidden",
-                )
-            st.markdown("</div>", unsafe_allow_html=True)
+        col3, col4 = st.columns(2)
+        with col3:
+            # Display confidence meter
+            st.subheader("Confidence Meter")
+            st.pyplot(create_confidence_meter(ensemble_prob))
+        with col4:
+            # Display individual model results
+            st.subheader("Model Predictions")
+            st.pyplot(create_prob_chart(results))
+
+        # Create a dataframe for the detailed results
+        model_names = []
+        predictions = []
+        probabilities = []
+
+        for model_name, result in results.items():
+            model_names.append(model_name.upper())
+            predictions.append(result["prediction"])
+            probabilities.append(f"{result['probability']:.4f}")
+
+        # Create and display the dataframe
+        results_df = pd.DataFrame(
+            {
+                "Model": model_names,
+                "Prediction": predictions,
+                "Probability of being fake": probabilities,
+            }
+        )
+
+        st.dataframe(
+            results_df,
+            height=200,
+            use_container_width=True,
+        )
+
+        # Show additional information about the analysis
+        with st.expander("See text preprocessing details"):
+            st.write("Original text:")
+            st.text_area(
+                "",
+                st.session_state.news_text,
+                height=150,
+                key="original_text",
+                label_visibility="hidden",
+            )
+
+            st.write("Preprocessed text:")
+            st.text_area(
+                "",
+                clean_text(st.session_state.news_text),
+                height=150,
+                key="preprocessed_text",
+                label_visibility="hidden",
+            )
 
 
 # About Page
