@@ -1,3 +1,4 @@
 news.csv filter=lfs diff=lfs merge=lfs -text
 true_news_dataset.csv filter=lfs diff=lfs merge=lfs -text
 fake_news_85k.csv filter=lfs diff=lfs merge=lfs -text
+new_model/news.csv filter=lfs diff=lfs merge=lfs -text
