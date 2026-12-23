@@ -1,0 +1,8 @@
+.env
+information.txt
+archive_scraping.py
+scraping_checkpoint.json
+__pycache__/
+.venv/
+venv/
+.tmp.driveupload/

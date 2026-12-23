@@ -86,12 +86,7 @@ The project implements and compares several deep learning models:
    pip install -r requirements.txt
    ```
 
-4. **Download NLTK resources**
-   ```python
-   python -c "import nltk; nltk.download('stopwords')"
-   ```
-
-5. **Environment Setup**
+4. **Environment Setup**
    - Create a `.env` file in the root directory with:
    ```
    GROQ_API_KEY=your_groq_api_key_here

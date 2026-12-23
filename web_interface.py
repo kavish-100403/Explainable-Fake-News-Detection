@@ -3,20 +3,13 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import re
-import nltk
 import pickle
 import matplotlib.pyplot as plt
 import seaborn as sns
-from nltk.corpus import stopwords
 from tensorflow.keras.models import load_model
 from tensorflow.keras.preprocessing.sequence import pad_sequences
 from source_verification import verify_article_source
-
-# Download NLTK resources if not already present
-try:
-    nltk.data.find("corpora/stopwords")
-except LookupError:
-    nltk.download("stopwords", quiet=True)
+from stopwords_en import STOP_WORDS
 
 # Page configuration
 st.set_page_config(
@@ -366,8 +359,6 @@ def load_models():
 
 # Text preprocessing function
 def clean_text(text):
-    # Get stopwords
-    stop_words = set(stopwords.words("english"))
     # Precompile regex pattern
     pattern = re.compile(r"[^a-zA-Z\s]")
 
@@ -377,7 +368,7 @@ def clean_text(text):
     text = text.lower()
     text = pattern.sub("", text)  # Remove non-alphabetic characters
     tokens = text.split()  # Tokenization
-    return " ".join(word for word in tokens if word not in stop_words)
+    return " ".join(word for word in tokens if word not in STOP_WORDS)
 
 
 # Function to make predictions
@@ -575,7 +566,14 @@ if page == "Model Testing":
 
     # Define callback function to run analysis
     def run_analysis():
-        st.session_state.analyzed = True
+        # Callbacks run before the script body, so read the text box's current
+        # value here; news_text still holds the text from the previous run.
+        if input_method == "Enter text":
+            st.session_state.news_text = st.session_state.input_text
+        st.session_state.empty_input = not st.session_state.news_text.strip()
+        st.session_state.analyzed = not st.session_state.empty_input
+        if st.session_state.empty_input:
+            return
         # Get predictions
         st.session_state.results = predict_news(st.session_state.news_text, models_dict)
         # Get article source verification
@@ -588,7 +586,7 @@ if page == "Model Testing":
             unsafe_allow_html=True,
         )
         st.session_state.news_text = st.text_area(
-            "", height=150, label_visibility="collapsed"
+            "", height=150, label_visibility="collapsed", key="input_text"
         )
 
         # Process button for text input
@@ -632,6 +630,9 @@ if page == "Model Testing":
 
     # Add a small margin before results
     st.markdown('<div style="margin-top: 1rem;"></div>', unsafe_allow_html=True)
+
+    if st.session_state.get("empty_input"):
+        st.warning("Please enter some news text to analyze.")
 
     # Display results section if analysis has been run
     if st.session_state.analyzed:

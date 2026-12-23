@@ -9,17 +9,28 @@ import streamlit as st
 load_dotenv()
 
 
+# Groq retires models regularly: https://console.groq.com/docs/deprecations
+# Set GROQ_MODEL in .env to switch models without editing the code.
+DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
+
+
+class SourceLookupError(Exception):
+    """Raised when the Groq API could not be used to look up a source."""
+
+
 # Function to use Groq API to find source
 def find_source_with_groq(text):
     """
     Use Groq's API to attempt to find the source of the article and analyze its credibility.
-    Returns the likely source if found, or a message if not found, along with analysis.
+    Returns the model's response text. Raises SourceLookupError if the request fails.
     """
     try:
         # Get the Groq API key from environment variables
         api_key = os.getenv("GROQ_API_KEY")
         if not api_key:
-            return "Groq API key not configured. Please set up your GROQ_API_KEY environment variable."
+            raise SourceLookupError(
+                "Groq API key not configured. Please set up your GROQ_API_KEY environment variable."
+            )
 
         # Set up headers for Groq API request
         headers = {
@@ -47,7 +58,7 @@ IMPORTANT GUIDELINES:
 - For potential misinformation, explain specific red flags or inconsistencies detected
 - If you cannot determine the source with confidence, clearly state this fact
 
-FORMAT YOUR RESPONSE IN THIS STRUCTURE:
+RESPOND ONLY WITH A JSON OBJECT IN THIS STRUCTURE:
 {
   "source_name": "Name of publication/outlet or 'Unknown'",
   "source_url": "Associated website if known or 'Unknown'",
@@ -67,7 +78,7 @@ Provide your complete analysis following the required response structure. If the
 
         # Prepare the API call payload
         payload = {
-            "model": "llama3-70b-8192",  # Use the appropriate Groq model
+            "model": os.getenv("GROQ_MODEL") or DEFAULT_GROQ_MODEL,
             "messages": [
                 {
                     "role": "system",
@@ -79,7 +90,8 @@ Provide your complete analysis following the required response structure. If the
                 },
             ],
             "temperature": 0.2,  # Lower temperature for more focused responses
-            "max_tokens": 1024,  # Allow a detailed response
+            "max_tokens": 2048,  # Allow a detailed response
+            "response_format": {"type": "json_object"},
         }
 
         # Make the API call to Groq
@@ -94,12 +106,14 @@ Provide your complete analysis following the required response structure. If the
             source_info = response.json()["choices"][0]["message"]["content"]
             return source_info
         else:
-            return (
+            raise SourceLookupError(
                 f"Error contacting Groq API: {response.status_code} - {response.text}"
             )
 
+    except SourceLookupError:
+        raise
     except Exception as e:
-        return f"Error using Groq API: {e}"
+        raise SourceLookupError(f"Error using Groq API: {e}") from e
 
 
 # Main function to verify article source
@@ -109,7 +123,18 @@ def verify_article_source(text):
     Returns a structured dict with source information and analysis.
     """
     # Use Groq API
-    groq_response = find_source_with_groq(text)
+    try:
+        groq_response = find_source_with_groq(text)
+    except SourceLookupError as e:
+        return {
+            "source_found": False,
+            "source": "Unknown",
+            "method": "generative_ai",
+            "confidence": "low",
+            "details": str(e),
+            "authenticity": "Cannot determine",
+            "red_flags": "Unable to assess",
+        }
 
     try:
         # Try to parse the response as JSON
@@ -117,7 +142,7 @@ def verify_article_source(text):
         import re
 
         # Extract JSON if it's within a code block or directly in text
-        json_match = re.search(r"{.*?}", groq_response, re.DOTALL)
+        json_match = re.search(r"{.*}", groq_response, re.DOTALL)
         if json_match:
             source_data = json.loads(json_match.group(0))
 
@@ -128,7 +153,7 @@ def verify_article_source(text):
             ):
                 source_found = source_data["source_name"] != "Unknown"
                 source_text = f"{source_data['source_name']}"
-                if source_data["source_url"] != "Unknown":
+                if source_data.get("source_url", "Unknown") != "Unknown":
                     source_text += f" ({source_data['source_url']})"
 
                 reliability = source_data.get("source_reliability", "Unknown").lower()
@@ -138,6 +163,11 @@ def verify_article_source(text):
                 elif reliability == "medium":
                     confidence = "medium"
 
+                # Models may return red flags as a list instead of a string
+                red_flags = source_data.get("red_flags") or "None detected"
+                if isinstance(red_flags, list):
+                    red_flags = "; ".join(str(flag) for flag in red_flags)
+
                 return {
                     "source_found": source_found,
                     "source": source_text,
@@ -145,7 +175,7 @@ def verify_article_source(text):
                     "confidence": confidence,
                     "details": source_data.get("reasoning", ""),
                     "authenticity": source_data.get("authenticity_assessment", ""),
-                    "red_flags": source_data.get("red_flags", "None detected"),
+                    "red_flags": red_flags,
                 }
 
         # Fallback to text parsing if JSON parsing fails
