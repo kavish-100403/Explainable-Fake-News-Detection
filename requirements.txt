@@ -1,40 +1,20 @@
-# Core dependencies
-numpy==1.24.3
-pandas==2.1.2
-scikit-learn==1.3.2
-streamlit==1.27.2
-tensorflow==2.14.0
-pymongo==4.5.0
+# Requires Python 3.11 or newer
 
-# Data processing
-beautifulsoup4==4.12.2
-requests==2.31.0
-python-dotenv==1.0.0
-matplotlib==3.8.1
-seaborn==0.13.0
-pillow==10.1.0
-opencv-python==4.8.1.78
+# Web app
+streamlit==1.69.0
+requests==2.34.2
+python-dotenv==1.2.4
 
-# Web and API
-fastapi==0.104.1
-uvicorn==0.24.0
-httpx==0.25.1
+# Models and data
+tensorflow==2.22.1
+numpy==2.4.6
+pandas==2.3.3
+scikit-learn==1.9.1
+pymongo==4.20.3
 
-# Machine Learning
-scikit-image==0.21.0
-tqdm==4.66.1
-pickle5==0.0.12; python_version < '3.8'
+# Charts
+matplotlib==3.11.2
+seaborn==0.13.2
 
-# Testing
-pytest==7.4.3
-pytest-cov==4.1.0
-
-# Code quality
-black==23.10.1
-flake8==6.1.0
-isort==5.12.0
-
-# Documentation
-mkdocs==1.5.3
-mkdocs-material==9.4.8
-
+# Not imported directly: pinned to keep Streamlit and matplotlib on a patched version
+pillow==13.0.0

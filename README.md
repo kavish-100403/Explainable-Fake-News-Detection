@@ -60,7 +60,7 @@ The project implements and compares several deep learning models:
 
 ### Prerequisites
 
-- Python 3.8 or higher
+- Python 3.11
 - MongoDB (for data storage)
 - CUDA-capable GPU (recommended for model training)
 

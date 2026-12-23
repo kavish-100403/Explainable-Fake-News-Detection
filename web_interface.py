@@ -3,11 +3,10 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import re
-import pickle
 import matplotlib.pyplot as plt
 import seaborn as sns
-from tensorflow.keras.models import load_model
 from tensorflow.keras.preprocessing.sequence import pad_sequences
+from model_loader import load_saved_model, load_tokenizer
 from source_verification import verify_article_source
 from stopwords_en import STOP_WORDS
 
@@ -293,7 +292,7 @@ div[data-testid="stVerticalBlock"] > div {
 
 /* Remove extra padding from result container */
 .block-container {
-    padding-top: 0 !important;
+    padding-top: 5rem !important; /* clear the Streamlit toolbar */
     padding-bottom: 0 !important;
 }
 
@@ -338,13 +337,12 @@ def load_models():
         # with open("./old_model/tokenizer.pickle", "rb") as handle:
         #     tokenizer = pickle.load(handle)
         # # Load the models
-        lstm_model = load_model("./new_model/lstm_fake_news_model.h5")
-        cnn_model = load_model("./new_model/cnn_fake_news_model.h5")
-        bilstm_model = load_model("./new_model/bilstm_fake_news_model.h5")
+        lstm_model = load_saved_model("./new_model/lstm_fake_news_model.h5")
+        cnn_model = load_saved_model("./new_model/cnn_fake_news_model.h5")
+        bilstm_model = load_saved_model("./new_model/bilstm_fake_news_model.h5")
 
         # Load the tokenizer
-        with open("./new_model/tokenizer.pickle", "rb") as handle:
-            tokenizer = pickle.load(handle)
+        tokenizer = load_tokenizer("./new_model/tokenizer.pickle")
 
         return {
             "lstm": lstm_model,
@@ -764,7 +762,7 @@ if page == "Model Testing":
         st.dataframe(
             results_df,
             height=200,
-            use_container_width=True,
+            width="stretch",
         )
 
         # Show additional information about the analysis

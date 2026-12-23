@@ -4,8 +4,7 @@
 primaryColor = "#FF4B4B"
 
 # Background color for the main content area
-#backgroundColor = "#F5F7F9"
-backgroundColor = "#8098b3"
+backgroundColor = "#F5F7F9"
 
 # Background color for sidebar and most interactive widgets
 #secondaryBackgroundColor = "#E6F2FF"
@@ -17,9 +16,3 @@ textColor = "#212529"
 # Font family for all text in the app, except code blocks
 # Accepted values (serif | sans serif | monospace)
 font = "serif"
-
-# Success message color (for the green checkmark)
-successColor = "#10B981"
-
-# Warning message color (for medium confidence tag)
-warningColor = "#F59E0B"
