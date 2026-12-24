@@ -71,7 +71,7 @@ if __name__ == "__main__":
         d.to_pickle(held)
     elif stage in ("current", "retrained"):
         d = pd.read_pickle(held)
-        args = ("new_model", ".h5", d.old) if stage == "current" else (f"{HERE}/retrained", ".keras", d.text)
+        args = ("new_model", ".h5", d.old) if stage == "current" else (f"{HERE}/prepared_politics_models", ".keras", d.text)
         pd.DataFrame({f"{stage}_{n}": p for n, p in scores(*args).items()}, index=d.index).to_pickle(f"{HERE}/scores_{stage}.pkl")
     else:
         report(pd.concat([pd.read_pickle(held)] + [pd.read_pickle(f"{HERE}/scores_{t}.pkl") for t in ("current", "retrained")], axis=1))

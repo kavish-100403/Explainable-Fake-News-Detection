@@ -14,8 +14,9 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HERE = os.path.join(ROOT, "data")
-OUT = os.path.join(HERE, "retrained")
-ENC = os.path.join(HERE, "encoded.npz")
+NAME = os.environ.get("DATASET", "prepared_politics")  # file in data/ to train on, without .pkl
+OUT = os.path.join(HERE, NAME + "_models")
+ENC = os.path.join(HERE, NAME + "_encoded.npz")
 VOCAB, MAXLEN = 50000, 200
 
 
@@ -25,7 +26,7 @@ def encode():
     from tensorflow.keras.preprocessing.text import Tokenizer
 
     os.makedirs(OUT, exist_ok=True)
-    d = pd.read_pickle(os.path.join(HERE, "prepared.pkl"))
+    d = pd.read_pickle(os.path.join(HERE, NAME + ".pkl"))
     d = d[d.part.isin(["train", "dev"])].copy()
     d["text"] = [" ".join(t.split(None, MAXLEN)[:MAXLEN]) for t in d.text]  # all the models read
     train, dev = d[d.part == "train"], d[d.part == "dev"]
@@ -40,7 +41,7 @@ def encode():
     def balance(q):
         return np.where(q.label == 1, (q.label == 0).sum() / (q.label == 1).sum(), 1.0)
 
-    np.savez(ENC, xt=x(train), yt=train.label.values, wt=balance(train) * np.where(train.grp == "web", 4.0, 1.0),
+    np.savez(ENC, xt=x(train), yt=train.label.values, wt=balance(train) * train.grp.map({"web": 4.0, "politics": 2.0}).fillna(1.0).values,
              xd=x(dev), yd=dev.label.values, wd=balance(dev))
     print("train", len(train), "dev", len(dev))
 

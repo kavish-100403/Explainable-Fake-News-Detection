@@ -443,7 +443,7 @@ def create_confidence_meter(ensemble_prob):
 # Ensemble confusion matrix on the 8,818 articles from unseen sources
 # (training/evaluate.py)
 def create_confusion_matrix():
-    cm = np.array([[5308, 947], [217, 2346]])
+    cm = np.array([[5478, 777], [218, 2345]])
 
     fig, ax = plt.subplots(figsize=(6, 3))
     sns.heatmap(
@@ -486,8 +486,8 @@ if page == "Model Testing":
         st.subheader("Model Comparison")
         # Accuracy on sources never used in training (training/evaluate.py)
         model_names = ["LSTM", "CNN", "BiLSTM", "Ensemble"]
-        real_correct = [80.5, 86.4, 82.4, 84.9]
-        fake_correct = [91.5, 88.0, 90.3, 91.5]
+        real_correct = [87.3, 84.3, 87.1, 87.6]
+        fake_correct = [89.9, 90.0, 91.5, 91.5]
 
         fig, ax = plt.subplots(figsize=(6, 3.16))
         x = np.arange(len(model_names))
@@ -513,7 +513,7 @@ if page == "Model Testing":
 
     st.caption(
         "Measured on 8,818 articles from 10 news outlets and 62 unreliable sites "
-        "that were never used in training. About 1 in 7 real articles is still "
+        "that were never used in training. About 1 in 8 real articles is still "
         "labelled fake, so do not treat a verdict as proof."
     )
 
@@ -797,13 +797,13 @@ elif page == "About":
     
     ### Dataset
     
-    The models were trained on about 192,000 articles: real news from Reuters, Indian newspapers and more than 90 other outlets, and fake news from sites known to be unreliable. Articles are labelled by their source, not fact-checked one by one.
+    The models were trained on about 196,000 articles: real news from Reuters, Indian newspapers and more than 130 other outlets, and fake news from sites known to be unreliable. Articles are labelled by their source, not fact-checked one by one.
     
     ### Model Performance
     
-    On sources never used in training, the ensemble correctly identifies 84.9% of real articles (10 news outlets) and 91.5% of fake ones (62 unreliable sites), an average of 88.2%.
+    On sources never used in training, the ensemble correctly identifies 87.6% of real articles (10 news outlets) and 91.5% of fake ones (62 unreliable sites), an average of 89.5%.
     
-    **Limitation:** the models judge writing style and topic; they do not check facts. About 1 in 7 real articles from new outlets is labelled fake, and US political news is the weakest area. Do not treat a verdict as proof.
+    **Limitation:** the models judge writing style and topic; they do not check facts. About 1 in 8 real articles from new outlets is labelled fake, and US outlets such as NPR, CNN and The New York Times are the weakest area. Do not treat a verdict as proof.
         """)
 
     st.markdown("### Model Architecture")

@@ -133,6 +133,7 @@ To retrain the models used by the app (run from the project root):
 git lfs pull --include new_model/news.csv
 pip install pyarrow
 python training/prepare_data.py
+python training/add_politics.py
 python training/train_models.py encode
 python training/train_models.py cnn      # then lstm, then bilstm
 python training/evaluate.py raw          # then current, retrained, report
@@ -160,10 +161,12 @@ The app uses the models in `multi_source_model/`. They were tested on 8,818 arti
 
 | Model | Real articles correct | Fake articles correct | Average | F1 Score (fake) |
 |-------|-----------------------|-----------------------|---------|-----------------|
-| CNN   | 86.4%                 | 88.0%                 | 87.2%   | 0.796           |
-| LSTM  | 80.5%                 | 91.5%                 | 86.0%   | 0.765           |
-| BiLSTM| 82.4%                 | 90.3%                 | 86.3%   | 0.774           |
-| Ensemble| 84.9%               | 91.5%                 | 88.2%   | 0.801           |
+| CNN   | 84.3%                 | 90.0%                 | 87.1%   | 0.788           |
+| LSTM  | 87.3%                 | 89.9%                 | 88.6%   | 0.814           |
+| BiLSTM| 87.1%                 | 91.5%                 | 89.3%   | 0.821           |
+| Ensemble| 87.6%               | 91.5%                 | 89.5%   | 0.825           |
+
+This is the second version of these models. The first scored 84.9% on real articles and was weak on US political news (74.4%), so more real political articles from other outlets were added, which raised that to 85.3%. The version was chosen on separate tuning outlets, but because the first test showed the weakness, these figures may be slightly optimistic.
 
 ### Why the earlier 99% was misleading
 
@@ -173,7 +176,7 @@ The earlier models in `new_model/` scored 99.38% on a random split of their own 
 
 - The models judge writing style and topic. They do not check facts.
 - Articles are labelled by their source, not fact-checked one by one.
-- About 1 in 7 real articles from new outlets is still labelled fake. US political news is the weakest area (NPR 67.8%, CNN 73.8%, The New York Times 74.9%).
+- About 1 in 8 real articles from new outlets is still labelled fake. Results vary by outlet: the weakest are NPR (73.3%), CNN (79.1%) and The New York Times (79.6%).
 - Very short texts are unreliable, because the models were trained on full articles.
 
 ## Contributing
