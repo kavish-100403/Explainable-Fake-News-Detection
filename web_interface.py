@@ -2,13 +2,12 @@
 import streamlit as st
 import pandas as pd
 import numpy as np
-import re
 import matplotlib.pyplot as plt
 import seaborn as sns
 from tensorflow.keras.preprocessing.sequence import pad_sequences
 from model_loader import load_saved_model, load_tokenizer
 from source_verification import verify_article_source
-from stopwords_en import STOP_WORDS
+from text_cleaning import clean_text
 
 # Page configuration
 st.set_page_config(
@@ -328,21 +327,14 @@ st.markdown(
 @st.cache_resource
 def load_models():
     try:
-        # Load the models
-        # lstm_model = load_model("./old_model/lstm_fake_news_model.h5")
-        # cnn_model = load_model("./old_model/cnn_fake_news_model.h5")
-        # bilstm_model = load_model("./old_model/bilstm_fake_news_model.h5")
-
-        # # Load the tokenizer
-        # with open("./old_model/tokenizer.pickle", "rb") as handle:
-        #     tokenizer = pickle.load(handle)
-        # # Load the models
-        lstm_model = load_saved_model("./new_model/lstm_fake_news_model.h5")
-        cnn_model = load_saved_model("./new_model/cnn_fake_news_model.h5")
-        bilstm_model = load_saved_model("./new_model/bilstm_fake_news_model.h5")
+        # Earlier models are kept in new_model/ and old_model/
+        folder = "./multi_source_model"
+        lstm_model = load_saved_model(f"{folder}/lstm_fake_news_model.keras")
+        cnn_model = load_saved_model(f"{folder}/cnn_fake_news_model.keras")
+        bilstm_model = load_saved_model(f"{folder}/bilstm_fake_news_model.keras")
 
         # Load the tokenizer
-        tokenizer = load_tokenizer("./new_model/tokenizer.pickle")
+        tokenizer = load_tokenizer(f"{folder}/tokenizer.pickle")
 
         return {
             "lstm": lstm_model,
@@ -353,20 +345,6 @@ def load_models():
     except Exception as e:
         st.error(f"Error loading models: {e}")
         return None
-
-
-# Text preprocessing function
-def clean_text(text):
-    # Precompile regex pattern
-    pattern = re.compile(r"[^a-zA-Z\s]")
-
-    if not isinstance(text, str):
-        return ""
-
-    text = text.lower()
-    text = pattern.sub("", text)  # Remove non-alphabetic characters
-    tokens = text.split()  # Tokenization
-    return " ".join(word for word in tokens if word not in STOP_WORDS)
 
 
 # Function to make predictions
@@ -462,10 +440,10 @@ def create_confidence_meter(ensemble_prob):
     return fig
 
 
-# Ensemble confusion matrix on the 36,148-article test set
-# (saved run in 4.4_preprocessing_multimodal.ipynb)
+# Ensemble confusion matrix on the 8,818 articles from unseen sources
+# (training/evaluate.py)
 def create_confusion_matrix():
-    cm = np.array([[18987, 161], [64, 16936]])
+    cm = np.array([[5308, 947], [217, 2346]])
 
     fig, ax = plt.subplots(figsize=(6, 3))
     sns.heatmap(
@@ -506,27 +484,25 @@ if page == "Model Testing":
 
     with col1:
         st.subheader("Model Comparison")
-        # Test-set accuracy (saved run in 4.4_preprocessing_multimodal.ipynb)
+        # Accuracy on sources never used in training (training/evaluate.py)
         model_names = ["LSTM", "CNN", "BiLSTM", "Ensemble"]
-        accuracies = [0.9803, 0.9931, 0.9930, 0.9938]
+        real_correct = [80.5, 86.4, 82.4, 84.9]
+        fake_correct = [91.5, 88.0, 90.3, 91.5]
 
         fig, ax = plt.subplots(figsize=(6, 3.16))
-        bars = ax.bar(
-            model_names, accuracies, color=["#4e79a7", "#f28e2c", "#e15759", "#76b7b2"]
-        )
-        ax.set_ylim(0.95, 1.0)
-        ax.set_ylabel("Accuracy")
-        ax.set_title("Model Performance Comparison")
-
-        # Add accuracy labels on top of bars
-        for bar, acc in zip(bars, accuracies):
-            ax.text(
-                bar.get_x() + bar.get_width() / 2,
-                bar.get_height() + 0.001,
-                f"{acc:.4f}",
-                ha="center",
-                fontweight="bold",
-            )
+        x = np.arange(len(model_names))
+        for offset, values, label, color in (
+            (-0.2, real_correct, "Real articles", "#4e79a7"),
+            (0.2, fake_correct, "Fake articles", "#e15759"),
+        ):
+            bars = ax.bar(x + offset, values, 0.38, label=label, color=color)
+            ax.bar_label(bars, fmt="%.1f", fontsize=8, padding=2)
+        ax.set_xticks(x, model_names)
+        ax.set_ylim(0, 125)
+        ax.set_yticks(range(0, 101, 25))
+        ax.set_ylabel("Correct (%)")
+        ax.set_title("Accuracy on Unseen Sources")
+        ax.legend(loc="upper center", ncols=2, fontsize=8, frameon=False)
 
         plt.tight_layout()
         st.pyplot(fig)
@@ -536,9 +512,9 @@ if page == "Model Testing":
         st.pyplot(create_confusion_matrix())
 
     st.caption(
-        "Measured on 36,148 held-out articles from the project's own dataset. "
-        "On 2,000 real articles from a different dataset, the ensemble got only "
-        "32.8% right, so real news from other sources is often labelled fake."
+        "Measured on 8,818 articles from 10 news outlets and 62 unreliable sites "
+        "that were never used in training. About 1 in 7 real articles is still "
+        "labelled fake, so do not treat a verdict as proof."
     )
 
     st.header("Test News Article")
@@ -664,6 +640,13 @@ if page == "Model Testing":
             st.markdown(
                 f"<h2 style='color:#dc3545'>⚠️ Verdict: Likely FAKE news ({ensemble_prob:.2%} confidence)</h2>",
                 unsafe_allow_html=True,
+            )
+
+        # The models were trained on articles with at least 20 meaningful words
+        if len(clean_text(st.session_state.news_text).split()) < 20:
+            st.warning(
+                "This text is very short. The models were trained on full articles, "
+                "so this verdict is not reliable."
             )
 
         # Add source verification section
@@ -807,21 +790,21 @@ elif page == "About":
     
     ### How It Works
     
-    1. Text preprocessing: Removes stopwords, punctuation, and non-alphabetic characters
+    1. Text preprocessing: Removes website boilerplate, stopwords, punctuation, and non-alphabetic characters
     2. Text tokenization: Converts words to numerical sequences
     3. Model prediction: Each model evaluates the text independently
     4. Ensemble decision: Combines all model predictions for better accuracy
     
     ### Dataset
     
-    The models were trained on a large dataset of labeled news articles from various sources, containing both legitimate and fake news examples.
+    The models were trained on about 192,000 articles: real news from Reuters, Indian newspapers and more than 90 other outlets, and fake news from sites known to be unreliable. Articles are labelled by their source, not fact-checked one by one.
     
     ### Model Performance
     
-    The ensemble model reaches 99.38% accuracy on 36,148 held-out articles from the project's own dataset. Among the individual models, CNN (99.31%) and BiLSTM (99.30%) are almost level, ahead of LSTM (98.03%).
+    On sources never used in training, the ensemble correctly identifies 84.9% of real articles (10 news outlets) and 91.5% of fake ones (62 unreliable sites), an average of 88.2%.
     
-    **Limitation:** on a different dataset, the ensemble correctly identified 97.4% of 2,000 fake articles but only 32.8% of 2,000 real ones. Real news from other sources is often labelled fake, so do not treat a verdict as proof.
-    """)
+    **Limitation:** the models judge writing style and topic; they do not check facts. About 1 in 7 real articles from new outlets is labelled fake, and US political news is the weakest area. Do not treat a verdict as proof.
+        """)
 
     st.markdown("### Model Architecture")
 
@@ -830,8 +813,9 @@ elif page == "About":
         "LSTM": """
         ```
         Embedding Layer (100 dimensions)
-        SpatialDropout1D(0.2)
-        LSTM(64, dropout=0.2, recurrent_dropout=0.2)
+        SpatialDropout1D(0.3)
+        LSTM(64)
+        Dropout(0.2)
         Dense(16, activation="relu")
         Dense(1, activation="sigmoid")
         ```
@@ -839,7 +823,7 @@ elif page == "About":
         "CNN": """
         ```
         Embedding Layer (100 dimensions)
-        SpatialDropout1D(0.2)
+        SpatialDropout1D(0.3)
         Conv1D(filters=128, kernel_size=5, activation='relu')
         GlobalMaxPooling1D()
         Dense(64, activation='relu')
@@ -850,8 +834,9 @@ elif page == "About":
         "BiLSTM": """
         ```
         Embedding Layer (100 dimensions)
-        SpatialDropout1D(0.2)
-        Bidirectional(LSTM(64, dropout=0.2, recurrent_dropout=0.2))
+        SpatialDropout1D(0.3)
+        Bidirectional(LSTM(64))
+        Dropout(0.2)
         Dense(32, activation='relu')
         Dropout(0.2)
         Dense(1, activation='sigmoid')

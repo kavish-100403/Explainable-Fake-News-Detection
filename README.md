@@ -127,10 +127,23 @@ The project includes a complete data processing pipeline:
 3. **Feature Engineering**: Creates word embeddings for neural networks
 4. **Model Training**: Trains multiple models on the processed data
 
-To run the preprocessing pipeline:
+To retrain the models used by the app (run from the project root):
+
 ```bash
-jupyter notebook 4.4_preprocessing_multimodal.ipynb
+git lfs pull --include new_model/news.csv
+pip install pyarrow
+python training/prepare_data.py
+python training/train_models.py encode
+python training/train_models.py cnn      # then lstm, then bilstm
+python training/evaluate.py raw          # then current, retrained, report
 ```
+
+This also needs two public datasets that are not included in the repository:
+
+- [cc_news](https://huggingface.co/datasets/vblagoje/cc_news): save the parquet files in `data/cc_news/`
+- Kaggle "Getting Real about Fake News": save the CSV as `Testing/fake_news_database1.csv`
+
+The original notebook, `4.4_preprocessing_multimodal.ipynb`, is kept for reference and trains the earlier models.
 
 ## Source Verification
 
@@ -143,31 +156,25 @@ The module:
 
 ## Results
 
-### On the project's own test set
+The app uses the models in `multi_source_model/`. They were tested on 8,818 articles from sources never used in training or tuning: 6,255 real articles from 10 news outlets (BBC, NPR, The New York Times, The Washington Post, CBC, The Indian Express, ABC Australia, The Straits Times, The Irish Times and CNN) and 2,563 articles from 62 sites labelled as unreliable.
 
-Results on 36,148 held-out articles (20% of the combined dataset), from the saved run in `4.4_preprocessing_multimodal.ipynb`. F1 is for the "fake" class.
+| Model | Real articles correct | Fake articles correct | Average | F1 Score (fake) |
+|-------|-----------------------|-----------------------|---------|-----------------|
+| CNN   | 86.4%                 | 88.0%                 | 87.2%   | 0.796           |
+| LSTM  | 80.5%                 | 91.5%                 | 86.0%   | 0.765           |
+| BiLSTM| 82.4%                 | 90.3%                 | 86.3%   | 0.774           |
+| Ensemble| 84.9%               | 91.5%                 | 88.2%   | 0.801           |
 
-| Model | Accuracy | F1 Score |
-|-------|----------|----------|
-| CNN   | 99.31%   | 0.993    |
-| LSTM  | 98.03%   | 0.979    |
-| BiLSTM| 99.30%   | 0.993    |
-| Ensemble| 99.38% | 0.993    |
+### Why the earlier 99% was misleading
 
-The same test set was also used to choose the best training epoch, so these figures may be slightly optimistic. The confusion matrices are in `new_model/` as PNG files.
+The earlier models in `new_model/` scored 99.38% on a random split of their own dataset. At least 80% of the fake articles in that dataset mention one website by name, and the real ones came largely from Indian newspapers, so the models mostly learned to recognize the source. On the unseen sources above, that ensemble got 97.5% of fake articles right but only 30.5% of real ones (average 64.0%).
 
-### On a different dataset
+### Limitations
 
-The same models were tested on 4,000 articles sampled from `old_model/True.csv` and `old_model/Fake.csv` (2,000 each):
-
-| Model | Real articles correct | Fake articles correct |
-|-------|-----------------------|-----------------------|
-| CNN   | 44.5%                 | 92.0%                 |
-| LSTM  | 13.4%                 | 98.3%                 |
-| BiLSTM| 55.6%                 | 93.5%                 |
-| Ensemble| 32.8%               | 97.4%                 |
-
-**Limitation:** the models do not generalize well. They label many real articles from other sources as fake, so a verdict should not be treated as proof that an article is fake. Some of these fake articles may also have been in the training data.
+- The models judge writing style and topic. They do not check facts.
+- Articles are labelled by their source, not fact-checked one by one.
+- About 1 in 7 real articles from new outlets is still labelled fake. US political news is the weakest area (NPR 67.8%, CNN 73.8%, The New York Times 74.9%).
+- Very short texts are unreliable, because the models were trained on full articles.
 
 ## Contributing
 
