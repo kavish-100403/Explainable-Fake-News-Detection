@@ -462,10 +462,10 @@ def create_confidence_meter(ensemble_prob):
     return fig
 
 
-# Function to create confusion matrix visualization from a sample dataset
-def create_sample_confusion_matrix():
-    # For demonstration purposes, create a sample confusion matrix
-    cm = np.array([[423, 87], [52, 438]])
+# Ensemble confusion matrix on the 36,148-article test set
+# (saved run in 4.4_preprocessing_multimodal.ipynb)
+def create_confusion_matrix():
+    cm = np.array([[18987, 161], [64, 16936]])
 
     fig, ax = plt.subplots(figsize=(6, 3))
     sns.heatmap(
@@ -478,7 +478,7 @@ def create_sample_confusion_matrix():
     )
     ax.set_xlabel("Predicted")
     ax.set_ylabel("Actual")
-    ax.set_title("Sample Confusion Matrix")
+    ax.set_title("Ensemble Confusion Matrix")
 
     plt.tight_layout()
     return fig
@@ -500,21 +500,21 @@ if page == "Model Testing":
         )
         st.stop()
 
-    # Display sample model performance
+    # Display model performance
     st.header("Model Performance")
     col1, col2 = st.columns(2)
 
     with col1:
         st.subheader("Model Comparison")
-        # Sample data - in a real app, use actual model performance metrics
+        # Test-set accuracy (saved run in 4.4_preprocessing_multimodal.ipynb)
         model_names = ["LSTM", "CNN", "BiLSTM", "Ensemble"]
-        accuracies = [0.912, 0.894, 0.927, 0.931]
+        accuracies = [0.9803, 0.9931, 0.9930, 0.9938]
 
         fig, ax = plt.subplots(figsize=(6, 3.16))
         bars = ax.bar(
             model_names, accuracies, color=["#4e79a7", "#f28e2c", "#e15759", "#76b7b2"]
         )
-        ax.set_ylim(0.85, 0.95)
+        ax.set_ylim(0.95, 1.0)
         ax.set_ylabel("Accuracy")
         ax.set_title("Model Performance Comparison")
 
@@ -522,7 +522,7 @@ if page == "Model Testing":
         for bar, acc in zip(bars, accuracies):
             ax.text(
                 bar.get_x() + bar.get_width() / 2,
-                bar.get_height() + 0.002,
+                bar.get_height() + 0.001,
                 f"{acc:.4f}",
                 ha="center",
                 fontweight="bold",
@@ -533,7 +533,13 @@ if page == "Model Testing":
 
     with col2:
         st.subheader("Confusion Matrix")
-        st.pyplot(create_sample_confusion_matrix())
+        st.pyplot(create_confusion_matrix())
+
+    st.caption(
+        "Measured on 36,148 held-out articles from the project's own dataset. "
+        "On 2,000 real articles from a different dataset, the ensemble got only "
+        "32.8% right, so real news from other sources is often labelled fake."
+    )
 
     st.header("Test News Article")
 
@@ -812,7 +818,9 @@ elif page == "About":
     
     ### Model Performance
     
-    The ensemble model achieves over 93% accuracy on test data, with the BiLSTM model performing best among individual models.
+    The ensemble model reaches 99.38% accuracy on 36,148 held-out articles from the project's own dataset. Among the individual models, CNN (99.31%) and BiLSTM (99.30%) are almost level, ahead of LSTM (98.03%).
+    
+    **Limitation:** on a different dataset, the ensemble correctly identified 97.4% of 2,000 fake articles but only 32.8% of 2,000 real ones. Real news from other sources is often labelled fake, so do not treat a verdict as proof.
     """)
 
     st.markdown("### Model Architecture")

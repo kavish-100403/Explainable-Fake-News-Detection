@@ -1,6 +1,6 @@
 # Explainable Fake News Detection
 
-A deep learning-based system that detects and explains fake news using multimodal analysis and source verification techniques.
+A deep learning-based system that classifies news article text as real or fake, with an AI-assisted source check.
 
 ## Table of Contents
 
@@ -17,7 +17,7 @@ A deep learning-based system that detects and explains fake news using multimoda
 
 ## Overview
 
-This project aims to detect fake news articles with high accuracy while providing explanations for its decisions. The system combines natural language processing, deep learning, and source verification techniques to analyze news articles and determine their credibility.
+This project aims to detect fake news articles from their text. The system combines natural language processing, deep learning, and an AI-assisted source check to help assess the credibility of news articles.
 
 The system uses multiple models (CNN, LSTM, BiLSTM) and an ensemble approach to improve detection accuracy, and integrates with a web interface for user-friendly interaction.
 
@@ -25,9 +25,9 @@ The system uses multiple models (CNN, LSTM, BiLSTM) and an ensemble approach to 
 
 - **Multi-model Fake News Detection**: Implements CNN, LSTM, and BiLSTM neural networks for text classification
 - **Ensemble Learning**: Combines multiple models for improved accuracy
-- **Source Verification**: Verifies news sources using AI-powered analysis
+- **Source Verification**: Uses a large language model to suggest an article's likely source and point out red flags
 - **Web Interface**: User-friendly Streamlit application for easy interaction
-- **Explainability**: Provides insights into why articles are classified as fake or real
+- **Transparent Output**: Shows each model's score alongside the ensemble verdict (the models do not explain which words led to a verdict)
 - **Preprocessing Pipeline**: Complete data cleaning and preprocessing workflow
 
 ## System Architecture
@@ -107,13 +107,12 @@ The project implements and compares several deep learning models:
 ### Using the Interface
 
 1. **Enter news article text** in the provided text area
-2. **Choose the model** (CNN, LSTM, BiLSTM, or Ensemble) for classification
-3. **Click "Detect"** to analyze the article
-4. **Review results**, including:
+2. **Click "Analyze Text"** to run all three models and the ensemble
+3. **Review results**, including:
    - Fake/real classification
    - Confidence score
-   - Source verification results
-   - Explanation of the classification
+   - Each model's prediction
+   - Source verification results, with the language model's reasoning
 
 ## Data Processing Pipeline
 
@@ -135,25 +134,40 @@ jupyter notebook 4.4_preprocessing_multimodal.ipynb
 
 ## Source Verification
 
-The source verification module uses the Groq API to analyze article content and attempt to identify the original source. This provides an additional layer of verification beyond content analysis.
+The source verification module uses the Groq API to analyze article content and attempt to identify the original source. The result is the language model's suggestion, not a confirmed source, so check it independently.
 
 The module:
 1. Extracts potential source information from the article
 2. Uses AI to evaluate the credibility of the claimed source
-3. Returns a confidence score for source verification
+3. Returns a confidence level (high, medium or low) for the suggested source
 
 ## Results
 
-The project achieves high accuracy in fake news detection:
+### On the project's own test set
+
+Results on 36,148 held-out articles (20% of the combined dataset), from the saved run in `4.4_preprocessing_multimodal.ipynb`. F1 is for the "fake" class.
 
 | Model | Accuracy | F1 Score |
 |-------|----------|----------|
-| CNN   | 92.3%    | 0.918    |
-| LSTM  | 93.5%    | 0.931    |
-| BiLSTM| 94.7%    | 0.944    |
-| Ensemble| 95.2%  | 0.950    |
+| CNN   | 99.31%   | 0.993    |
+| LSTM  | 98.03%   | 0.979    |
+| BiLSTM| 99.30%   | 0.993    |
+| Ensemble| 99.38% | 0.993    |
 
-Visualizations of model performance are available in the repository as PNG files.
+The same test set was also used to choose the best training epoch, so these figures may be slightly optimistic. The confusion matrices are in `new_model/` as PNG files.
+
+### On a different dataset
+
+The same models were tested on 4,000 articles sampled from `old_model/True.csv` and `old_model/Fake.csv` (2,000 each):
+
+| Model | Real articles correct | Fake articles correct |
+|-------|-----------------------|-----------------------|
+| CNN   | 44.5%                 | 92.0%                 |
+| LSTM  | 13.4%                 | 98.3%                 |
+| BiLSTM| 55.6%                 | 93.5%                 |
+| Ensemble| 32.8%               | 97.4%                 |
+
+**Limitation:** the models do not generalize well. They label many real articles from other sources as fake, so a verdict should not be treated as proof that an article is fake. Some of these fake articles may also have been in the training data.
 
 ## Contributing
 
@@ -176,4 +190,4 @@ Contributions are welcome! Please feel free to submit a Pull Request.
    
 ---
 
-Developed as part of research on combating misinformation using explainable AI techniques.
+Developed as part of research on combating misinformation using AI techniques.
